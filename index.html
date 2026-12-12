@@ -148,6 +148,9 @@ function start(){
   sel.innerHTML=order.map(function(c){return '<option value="'+c.i+'">'+esc(c.name)+'</option>';}).join('');
   var saved=null;try{saved=localStorage.getItem('haiso_course');}catch(e){}
   var hit=order.filter(function(c){return c.code+'|'+c.name==saved;})[0];
+  // 配送員さんのホームから「?course=コース名」で来たら、そのコースで開く（無い名前ならいつものまま）
+  var want='';try{want=new URLSearchParams(location.search).get('course')||'';}catch(e){}
+  if(want){var hw=order.filter(function(c){return c.name==want;})[0];if(hw){hit=hw;try{localStorage.setItem('haiso_course',hw.code+'|'+hw.name);}catch(e){}}}
   if(hit)sel.value=hit.i;
   sel.onchange=function(){try{var c=D.courses[+sel.value];localStorage.setItem('haiso_course',c[0]+'|'+c[1]);}catch(e){}renderChips();renderList();};
   curDate=dates.length?dates[0].i:null;
