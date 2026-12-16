@@ -43,7 +43,9 @@ if(!('serviceWorker' in navigator)||!('PushManager' in window)){say('このス�
 else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';show()});
 b.onclick=function(){
   if(!N||!reg)return;
-  if(on){say('鳴らしています…');api('pushTestHaisou',[N,T]).then(function(){say('送りました。鳴れば大丈夫です')}).catch(function(e){say(e.message)});return}
+  if(on){say('鳴らしています…');api('pushTestHaisou',[N,T]).then(function(){say('送りました。鳴れば大丈夫です')}).catch(function(e){if(!/登録/.test(e.message)){say(e.message);return}
+    /* 2026-12-16 スマホには残っているが表から消えているとき：自分で登録し直して鳴らす（ボタンを何度も押させない） */
+    return reg.pushManager.getSubscription().then(function(x){if(!x)throw new Error('もう一度ボタンを押してください');return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent])}).then(function(){return api('pushTestHaisou',[N,T])}).then(function(){say('登録し直しました。鳴れば大丈夫です')}).catch(function(e2){say(e2.message)})});return}
   if(Notification.permission==='denied'){say('スマホの設定で通知が止められています。エリア長に言ってください');return}
   say('準備しています…');
   Notification.requestPermission().then(function(p){
