@@ -3,6 +3,8 @@
 var API = 'https://script.google.com/macros/s/AKfycbxhmF1yyM1WHMoPxTpy0WwhAjRyihEg6ayEUox88uUahafqHRHBz99_Q8pPKOdjYmiD/exec';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+// アプリとして入れられる条件（取りに行く受け口が1つ要る）。中身は何もしない（2026-12-16）
+self.addEventListener('fetch', function () {});
 self.addEventListener('push', function (e) {
   e.waitUntil(
     self.registration.pushManager.getSubscription().then(function (sub) {
