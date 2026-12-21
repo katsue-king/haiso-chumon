@@ -18,6 +18,9 @@ self.addEventListener('push', function (e) {
         return self.registration.showNotification(m.title || '花梨 配送の知らせ', {
           body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'hs-' + (m.t || Date.now()),
           renotify: true, requireInteraction: true, vibrate: [400, 200, 400, 200, 800], data: { url: m.url || '' }
+        }).then(function () {
+          // 2026-12-21 勝江さん「アプリのアイコンにも通知があるってのがわかるようにして」：アイコンに印を付ける（読んだら消す）
+          if (self.navigator && self.navigator.setAppBadge) return self.navigator.setAppBadge(1).catch(function () {});
         });
       });
     })
@@ -25,6 +28,7 @@ self.addEventListener('push', function (e) {
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(function () {});
   var url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(self.clients.openWindow(url));
 });

@@ -37,6 +37,7 @@ function say(t){m.textContent=t}
 function api(fn,args){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.result})}
 function u8(x){x=x.replace(/-/g,'+').replace(/_/g,'/');x+='===='.slice(x.length%4||4);var r=atob(x),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 var reg=null,on=false;
+/* 2026-12-21 開いたらアイコンの印を消す */try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}
 function show(){b.textContent=on?'知らせはオン（押すと試しに鳴らす）':'このスマホに知らせを出す';b.className=on?'on':''}
 if(!N){b.disabled=true}
 if(!('serviceWorker' in navigator)||!('PushManager' in window)){say('このスマホでは使えません。エリア長に言ってください');b.disabled=true}
