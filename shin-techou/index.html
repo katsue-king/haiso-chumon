@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配送手帳（試し版）</title><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;font-size:20px;background:#f4f4f6;color:#111}
+header{background:#c8102e;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}header h1{margin:0;font-size:24px;flex:1}
+#who{font-size:18px}main{padding:12px;max-width:640px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.big{font-size:34px;font-weight:900}.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;border:0;border-radius:16px;font:inherit;font-weight:800;background:#1d5fd1;color:#fff;margin-top:8px}
+.room{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid #eee;font-weight:800}
+.badge{background:#c8102e;color:#fff;border-radius:999px;padding:2px 12px;font-size:18px}
+#msgs{display:flex;flex-direction:column;gap:8px;padding-bottom:90px}
+.m{max-width:80%;padding:10px 14px;border-radius:18px;background:#fff;align-self:flex-start;box-shadow:0 1px 2px #0002}
+.m.me{background:#c7f5c4;align-self:flex-end}.m small{display:block;font-size:14px;color:#555;margin-top:4px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:8px;display:flex;gap:8px;border-top:1px solid #ddd}
+#bar textarea{flex:1;font:inherit;font-size:22px;border:2px solid #ccc;border-radius:14px;padding:10px;min-height:56px;resize:none}
+#bar button{min-width:90px;border:0;border-radius:14px;background:#30a46c;color:#fff;font:inherit;font-weight:900}
+#state{padding:8px 4px;font-weight:700}#sec{padding:4px;font-size:18px;color:#444}.hide{display:none}#bell{border:0;background:#fff;color:#c8102e;border-radius:12px;font:inherit;font-weight:800;padding:8px 10px}
+</style></head><body>
+<header><h1 id="title">配送手帳</h1><span id="who"></span><button id="bell" class="hide">🔔通知をオン</button></header>
+<main>
+<section id="home">
+ <div class="card"><div>今日の積み込み数</div><div class="big" id="load">—</div><div id="course"></div></div>
+ <div class="card"><b>トーク</b><div id="rooms"></div></div>
+ <div id="state"></div><div id="sec"></div>
+</section>
+<section id="talk" class="hide"><button class="btn" id="back">◀ 戻る</button><div id="msgs"></div>
+ <div id="bar"><textarea id="txt" placeholder="ここに書く"></textarea><button id="send">送る</button></div></section>
+</main>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body></html>
