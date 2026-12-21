@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>花梨 配送の知らせ</title>
+<title>配送手帳</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#c0392b">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-techou-192.png">
 <style>
 /* 2026-12-16 配送員さん用：使う人はみんな老眼と思って、字とボタンを大きく。押すのは1回だけ */
 *{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff8f0;color:#1d2320;font-size:22px;line-height:1.6}
@@ -30,6 +30,9 @@ var VAPID='BJS662fRZ3US85fgWG1jukqRSNWi_Fk3w-YmutVHOh8swlYv2aQuHFHzCMHRrkZIWg95Y
 function g(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var q=new URLSearchParams(location.search);
+/* 2026-12-21 勝江さん「もう配送手帳でやれ」：このアプリを開くと本人の配送手帳がそのまま出る（アイコンに知らせの数が付くようにするため）。u=本人の番号、p=area はエリア長の手帳 */
+if(q.get('u')){s('hs_u',q.get('u'));s('hs_p',q.get('p')||'');}
+var TECHOU='https://script.google.com/macros/s/AKfycbzrIcO22Uxb_USgoQugMuhRH3dpFt8Bith2ngbxRE-oGCvdSu3_dDiGCjroZYB-OLGF5w/exec';
 if(q.get('n')&&q.get('t')){s('hs_n',q.get('n'));s('hs_t',q.get('t'));s('hs_back',q.get('b')||'');history.replaceState(null,'',location.pathname);}
 var N=g('hs_n'),T=g('hs_t'),b=document.getElementById('b'),m=document.getElementById('m');
 document.getElementById('who').textContent=N?N+' さん':'配送手帳の「このスマホに知らせを出す」から開いてください';
@@ -37,11 +40,14 @@ function say(t){m.textContent=t}
 function api(fn,args){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.result})}
 function u8(x){x=x.replace(/-/g,'+').replace(/_/g,'/');x+='===='.slice(x.length%4||4);var r=atob(x),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 var reg=null,on=false;
+function techou(){var U=g('hs_u');if(!U)return;var P=g('hs_p');var f=document.getElementById('tf');if(!f){f=document.createElement('iframe');f.id='tf';f.setAttribute('allow','geolocation; camera; microphone; clipboard-write');f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff;z-index:5';document.body.appendChild(f);f.src=TECHOU+'?'+(P?'p='+encodeURIComponent(P)+'&':'')+'u='+encodeURIComponent(U);}}
+function clearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}try{if(reg)reg.getNotifications().then(function(ns){ns.forEach(function(n){n.close()})})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)clearBadge()});
 /* 2026-12-21 開いたらアイコンの印を消す */try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}
 function show(){b.textContent=on?'知らせはオン（押すと試しに鳴らす）':'このスマホに知らせを出す';b.className=on?'on':''}
 if(!N){b.disabled=true}
 if(!('serviceWorker' in navigator)||!('PushManager' in window)){say('このスマホでは使えません。エリア長に言ってください');b.disabled=true}
-else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';show()});
+else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';show();clearBadge();if(on)techou()});
 b.onclick=function(){
   if(!N||!reg)return;
   if(on){say('鳴らしています…');api('pushTestHaisou',[N,T]).then(function(){say('送りました。鳴れば大丈夫です')}).catch(function(e){if(!/登録/.test(e.message)){say(e.message);return}
@@ -52,7 +58,7 @@ b.onclick=function(){
   Notification.requestPermission().then(function(p){
     if(p!=='granted'){say('「許可」を押してください。もう一度ボタンを押せます');return}
     return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(x){
-      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です')});
+      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
     });
   }).catch(function(e){say('登録できませんでした：'+(e&&e.message||e))});
 };
