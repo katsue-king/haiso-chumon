@@ -1,8 +1,8 @@
 // 画面をスマホに保存して、開いた瞬間に出す（ネットを待たない）
 // 同じ置き場所のほかの手帳の保存分は消さない（自分の「nt-」で始まる古い分だけ消す）
-const V='nt-techou-5';
+const V='nt-techou-6';
 const SHELL=['./','./app.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nt-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);

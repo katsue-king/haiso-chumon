@@ -12,7 +12,10 @@ function drawHome(h){$('who').textContent=h.name?h.name+'さん':'';$('load').te
 try{const c=JSON.parse(LS.get('home')||'null');if(c&&P)drawHome(c)}catch(e){}
 // 画面が出るまでの秒を、試し版の間だけ下に出す
 try{new PerformanceObserver(l=>{const e=l.getEntriesByName('first-contentful-paint')[0];if(e)$('sec').textContent='画面が出るまで '+(e.startTime/1000).toFixed(2)+'秒'}).observe({type:'paint',buffered:true})}catch(e){}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=0;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+  // 新しい版が届いたら自分で開き直す（書きかけの文があるときは、送るか戻ったあと）
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=1;const go=()=>{if($('txt').value.trim()||!$('org').classList.contains('hide'))setTimeout(go,3000);else location.reload()};go()})}
 if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});
 let db=null,me=null,room=null,unsub=null;
 let ROOMS={},MSGS=[],sheetId=null; // ROOMS：部屋ごとの入っている人（members）と名前（names）。だれが読んだかを名前で出すため
