@@ -31,14 +31,16 @@ async function start(){
   // 3) その人の今日の分をリアルタイムで受ける
   db.doc('people/'+P).onSnapshot(s=>{me=s.data()||{};const h={name:me.name,load:me.load,course:me.course};LS.set('home',JSON.stringify(h));drawHome(h);$('state').textContent=''},no);
   db.collection('rooms').where('members','array-contains',P).onSnapshot(q=>{
-    $('rooms').textContent='';ROOMS={};q.forEach(x=>{const r=x.data();ROOMS[x.id]=r;const n=(r.unread&&r.unread[P])||0;
-      const el=document.createElement('div');el.className='room';const a=document.createElement('span');a.textContent=roomName(r);el.appendChild(a);
-      if(n){const b=document.createElement('span');b.className='badge';b.textContent=n;el.appendChild(b)}
-      el.onclick=()=>openRoom(x.id);$('rooms').appendChild(el)});if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)$('back').onclick();else{wait=0;head();drawMsgs()}}},no);
-  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);if(!$('org').classList.contains('hide'))drawOrg();if(room)drawMsgs()},()=>{});
+    ROOMS={};q.forEach(x=>{ROOMS[x.id]=x.data()});drawRooms();if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)$('back').onclick();else{wait=0;head();drawMsgs()}}},no);
+  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
   setupBell(dref);
   const h=location.hash.match(/^#talk\/([A-Za-z0-9_-]+)/);if(h)openRoom(h[1]);
 }
+// トークの一覧。組織図（名前）があとから届いたときも書き直す
+function drawRooms(){$('rooms').textContent='';Object.entries(ROOMS).forEach(([id,r])=>{const n=(r.unread&&r.unread[P])||0;
+  const el=document.createElement('div');el.className='room';const a=document.createElement('span');a.textContent=roomName(r);el.appendChild(a);
+  if(n){const b=document.createElement('span');b.className='badge';b.textContent=n;el.appendChild(b)}
+  el.onclick=()=>openRoom(id);$('rooms').appendChild(el)})}
 function no(){$('state').textContent='この端末は登録されていません'}
 let pend=null; // 知らせから開いたとき、部屋の一覧が届くまで待つ
 function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;room=id;MSGS=[];$('msgs').textContent='';closeSheet();$('home').classList.add('hide');$('talk').classList.remove('hide');$('org').classList.add('hide');head();
