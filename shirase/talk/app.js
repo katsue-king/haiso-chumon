@@ -56,8 +56,8 @@ function drawRooms(){const T=$('rooms');T.textContent='';
   const a=Object.entries(ROOMS).map(([id,r])=>({id,r,l:LAST[id]||{},t:tms((LAST[id]&&LAST[id].m||{}).at)||tms(r.at)})).filter(x=>x.r.kind==='g'||x.l.m||!LAST[x.id]).sort((x,y)=>y.t-x.t);
   a.forEach(({id,r,l,t})=>{const g=r.kind==='g',n=roomName(r),b=el('button','room'+(l.n?' new':'')+(id===room?' ima':'')),x=el('span','rx'),na=el('span','rn');na.append(el('b','',n));const y0=g?'':yomiP((r.members||[]).find(p=>p!==P));if(y0)na.append(el('i','',y0));
     x.append(na,el('small','',l.m?(l.m.from===P?'自分：':g?(l.m.fromName||'')+'：':'')+(l.m.del?'取り消した文':mijika(l.m.text)):'まだ何もありません'));
-    if(l.mada&&!navigator.onLine){b.classList.add('mada');x.append(el('span','mk','まだ送れていません'))}else if(l.m&&l.m.from===P&&!l.m.del&&g){const k=(r.members||[]).filter(p=>p!==P&&!(l.m.readBy||[]).includes(p)).length;if(k)x.append(el('span','mk','まだ '+k+'人'))}
-    const y=el('span','ry');na.append(el('time','',l.m?tlabel(t):''));if(l.n)na.append(el('span','badge',l.n>=30?'30+':l.n));if(/^【急ぎ】/.test((l.m||{}).text||'')&&l.n)b.classList.add('mada');b.append(el('span','ic'+(g?' g':''),g?'組':n.slice(0,1)),x,el('span','ya','›'));b.onclick=()=>openRoom(id);T.append(b)});
+    if(ATO.all()[id])x.append(el('span','mk','返事がまだ'));if(l.mada&&!navigator.onLine){b.classList.add('mada');x.append(el('span','mk','まだ送れていません'))}else if(l.m&&l.m.from===P&&!l.m.del&&g){const k=(r.members||[]).filter(p=>p!==P&&!(l.m.readBy||[]).includes(p)).length;if(k)x.append(el('span','mk','まだ '+k+'人'))}
+    const y=el('span','ry');const rt=el('span','rt');rt.append(el('time','',l.m?tlabel(t):''));if(l.n)rt.append(el('span','badge',l.n>=30?'30+':l.n));na.append(rt);if(/^【急ぎ】/.test((l.m||{}).text||'')&&l.n)b.classList.add('mada');b.append(el('span','ic'+(g?' g':''),g?'組':n.slice(0,1)),x,el('span','ya','›'));b.onclick=()=>openRoom(id);T.append(b)});
   if(!a.length)T.append(el('div','nm none','まだトークがありません'))}
 // このスマホに知らせが出る形になっていないときだけ教える
 function bell(){const x='Notification'in window&&Notification.permission==='granted';$('bell').classList.toggle('hide',x)}
@@ -80,13 +80,15 @@ const DR={all(){try{return JSON.parse(LS.get('kaki')||'{}')}catch(e){return{}}},
 function nagasa(){const n=$('txt').value.length;$('nokori').textContent=n>1800?'あと '+(2000-n)+'字':'';$('txt').style.height='auto';$('txt').style.height=Math.min(170,Math.max(56,$('txt').scrollHeight))+'px'}
 $('txt').oninput=()=>{if(room)DR.set(room,$('txt').value);$('err').textContent='';nagasa()};
 // 読んだ人・まだの人（送った本人は数えない）
-function readers(m){const r=ROOMS[room]||{},nm=r.names||{},rb=m.readBy||[];const jn=r.joined||{},ms=t=>t&&t.toDate?+t.toDate():0,at=ms(m.at);const a=(r.members||[]).filter(p=>p!==m.from&&!(at&&ms(jn[p])>at)).map(p=>({p,name:p===P?'自分':(NAME[p]||nm[p]||'名前なし'),read:rb.includes(p)}));
+const HEN=t=>/^了解しました$|^はい$/.test(t)?['了解','']:/^できません$/.test(t)?['できません','dame']:/遅れます/.test(t)?[(t.match(/^\d+分/)||['遅れ'])[0]+(/^\d/.test(t)?'遅れ':''),'oku']:/^あとで返事します$/.test(t)?['あとで','oku']:['返事あり',''];
+function hen(p,at){const z=MSGS.filter(v=>v.m.from===p&&!v.m.del&&tms(v.m.at)>at);return z.length?HEN(z[z.length-1].m.text):null}
+function readers(m){const r=ROOMS[room]||{},nm=r.names||{},rb=m.readBy||[];const jn=r.joined||{},ms=t=>t&&t.toDate?+t.toDate():0,at=ms(m.at);const a=(r.members||[]).filter(p=>p!==m.from&&!(at&&ms(jn[p])>at)).map(p=>({p,name:p===P?'自分':(NAME[p]||nm[p]||'名前なし'),read:rb.includes(p)||!!hen(p,at),hen:hen(p,at)}));
   return{yes:a.filter(x=>x.read),no:a.filter(x=>!x.read),all:a}}
 function readLabel(m){const c=readers(m);if(!c.all.length)return'';if(c.all.length===1)return c.yes.length?'既読':'まだ読んでいません';
   return c.no.length?'既読 '+c.yes.length+'人・まだ '+c.no.length+'人':'全員が既読'}
 function hiduke(t){const n=new Date(),k=new Date(n);k.setDate(n.getDate()-1);const w='日月火水木金土'[t.getDay()],x=(t.getFullYear()!==n.getFullYear()?t.getFullYear()+'年':'')+(t.getMonth()+1)+'月'+t.getDate()+'日（'+w+'）';return t.toDateString()===n.toDateString()?'今日 '+x:t.toDateString()===k.toDateString()?'きのう '+x:x}
 // 文の中のリンクと電話番号を押せるようにする。文字として置くだけなので、書かれた物が動き出すことはない
-function bun(e,s){const re=/(https?:\/\/[^\s　、。）」]+)|(0\d{1,4}-\d{1,4}-\d{3,4}|0[5789]0\d{8})/g;let i=0,x;s=String(s||'');while((x=re.exec(s))){e.append(s.slice(i,x.index));const a=document.createElement('a');a.textContent=x[0];if(x[1]){let h='';try{h=new URL(x[1]).hostname}catch(e){}a.className='ln';a.textContent=(/map|goo\.gl/.test(x[1])?'地図を開く':'リンクを開く')+(h?'（'+h+'）':'');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer'}else a.href='tel:'+x[2].replace(/-/g,'');e.append(a);i=x.index+x[0].length}e.append(s.slice(i))}
+function bun(e,s){const re=/(https?:\/\/[^\s　、。）」]+)|(0\d{1,4}-\d{1,4}-\d{3,4}|0[5789]0\d{8})/g;let i=0,x;s=String(s||'');while((x=re.exec(s))){e.append(s.slice(i,x.index));const a=document.createElement('a');a.textContent=x[0];if(x[1]){let h='';try{h=new URL(x[1]).hostname}catch(e){}a.className='ln';if(/(^|\.)(google\.[a-z.]+|goo\.gl)$/.test(h))h='';a.textContent=(/map|goo\.gl/.test(x[1])?'地図を開く':'リンクを開く')+(h?'（'+h+'）':'');a.href=x[1];a.target='_blank';a.rel='noopener noreferrer'}else a.href='tel:'+x[2].replace(/-/g,'');e.append(a);i=x.index+x[0].length}e.append(s.slice(i))}
 function drawMsgs(){$('msgs').textContent='';if(!MSGS.length)$('msgs').appendChild(Object.assign(document.createElement('div'),{className:'hi',textContent:'まだ何もありません。下に書いて「送る」を押してください'}));
   let hiM='';const gr=(ROOMS[room]||{}).kind==='g';
   MSGS.filter((x,i)=>!(x.m.del&&MSGS[i+1]&&MSGS[i+1].m.del&&MSGS[i+1].m.from===x.m.from)).forEach(({id,m,wait})=>{const el=document.createElement('div');el.id='m_'+id;el.className='m'+(m.from===P?' me':'')+(/^【急ぎ】/.test(m.text||'')?' iso':'');
@@ -105,7 +107,7 @@ document.addEventListener('visibilitychange',markRead);
 function openSheet(id){sheetId=id;fillSheet();$('sheet').classList.remove('hide');fukaku()}
 function closeSheet(){sheetId=null;$('sheet').classList.add('hide')}
 function fillSheet(){const x=MSGS.find(v=>v.id===sheetId);if(!x)return closeSheet();const c=readers(x.m);$('sheetmsg').textContent=x.m.text;$('kesu').classList.toggle('hide',x.m.from!==P||!!x.m.del);if($('kesu').dataset.id!==x.id){$('kesu').dataset.id=x.id;$('kesu').textContent='この文を取り消す'}
-  const put=(id,a,none)=>{$(id).textContent='';(a.length?a:[{name:none,none:1}]).forEach(v=>{const d=document.createElement('div');d.className='nm'+(v.none?' none':'');const yo=v.p?yomiP(v.p):'';d.textContent=v.name+(yo?'（'+yo+'）':'');if(v.p&&MSGS.some(z=>z.m.from===v.p&&z.m.text==='了解しました'&&tms(z.m.at)>=tms(x.m.at)))d.append(el('span','ryo','了解'));const te=v.p&&id==='noL'?telP(v.p):'';if(te){const k=document.createElement('a');k.className='rd te';k.href='tel:'+te;k.textContent='電話';d.appendChild(k)}$(id).appendChild(d)})};
+  const put=(id,a,none)=>{$(id).textContent='';(a.length?a:[{name:none,none:1}]).forEach(v=>{const d=document.createElement('div');d.className='nm'+(v.none?' none':'');const yo=v.p?yomiP(v.p):'';d.textContent=v.name+(yo?'（'+yo+'）':'');if(v.hen)d.append(el('span','ryo '+v.hen[1],v.hen[0]));const te=v.p&&id==='noL'?telP(v.p):'';if(te){const k=document.createElement('a');k.className='rd te';k.href='tel:'+te;k.textContent='電話';d.appendChild(k)}$(id).appendChild(d)})};
   $('noT').textContent='まだの人 '+c.no.length+'人';$('yesT').textContent='読んだ人 '+c.yes.length+'人';const fu=Date.now()-tms(x.m.at)<864e5;$('mou').classList.toggle('hide',!c.no.length||!fu||x.m.from!==P||!!x.m.del);if(x.id!==MOUI){MOUI=x.id;$('mou').disabled=false;$('mou').textContent='まだの人だけ もう一度鳴らす'}const pn=(ROOMS[room]||{}).pin;$('tome').textContent=pn&&pn.m===x.id?'留めたのを外す':'この文を上に留める';$('tome').classList.toggle('hide',!!x.m.del);put('noL',c.no,'いません');put('yesL',c.yes,'まだいません')}
 // スマホの「戻る」で1つ前の画面へ（手帳まで一気に戻らない）
 let FU=0,TOBI=0;function fukaku(){FU++;history.pushState({f:FU},'')}
@@ -113,7 +115,7 @@ const deteru=x=>!$(x).classList.contains('hide');
 function modoru(){if(FU>0)history.back();else uchi()}
 function uchi(){for(const x of['miru','phbox','setsu'])if(deteru(x)){$(x).classList.add('hide');if(x==='phbox')PH=null;return}if(deteru('sheet'))closeSheet();else if(deteru('msheet'))$('msheet').classList.add('hide');else if(deteru('org'))orgTojiru();else if(deteru('talk'))heyaDeru()}
 addEventListener('popstate',()=>{if(FU>0)FU--;if(TOBI){TOBI--;return}uchi()});
-async function torikesu(id){const x=MSGS.find(v=>v.id===id);if(!x||x.m.from!==P)return;try{await x.ref.update({text:'',th:'',del:true});if(x.m.th)db.doc('rooms/'+room+'/photos/'+id).delete().catch(()=>{});okutta('')}catch(e){$('err').textContent='取り消せませんでした。電波のある所でもう一度押してください'}}
+async function torikesu(id){const x=MSGS.find(v=>v.id===id);if(!x||x.m.from!==P)return;try{await x.ref.update({text:'',th:'',del:true});$('err').textContent='';RQ.set(RQ.get().filter(y=>y.m!==id));if(x.m.th)db.doc('rooms/'+room+'/photos/'+id).delete().catch(()=>{});okutta('')}catch(e){$('err').textContent='取り消せませんでした。電波のある所でもう一度押してください'}}
 $('kesu').onclick=()=>{const b=$('kesu');if(b.textContent!=='本当に取り消す'){b.textContent='本当に取り消す';return}torikesu(b.dataset.id);modoru()};
 let MOUI=null;
 $('mou').onclick=async()=>{const b=$('mou'),r=room,id=sheetId;b.disabled=true;b.textContent='鳴らしています…';try{const q=await fetch(self.NOTIFY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'talkPush',args:[r,id,await firebase.auth().currentUser.getIdToken(),'mou']})}),j=await q.json();if(!j.ok)throw 0;b.textContent=j.result>0?j.result+'台を鳴らしました':j.result<0?'さっき鳴らしました。5分あけてください':'鳴らせませんでした。電話してください'}catch(e){b.disabled=false;b.textContent='できませんでした。もう一度押す'}};
@@ -121,22 +123,28 @@ $('tome').onclick=async()=>{const x=MSGS.find(v=>v.id===sheetId);if(!x)return;co
 function pinD(){const p=(ROOMS[room]||{}).pin,on=!!(p&&p.m);$('pin').classList.toggle('hide',!on);if(on){$('pinT').textContent=p.t;$('pin').onclick=()=>{const e=document.getElementById('m_'+p.m);if(e)e.scrollIntoView({block:'center'});else{TOBU=p.m;KAZU+=400;if(MIRU)MIRU()}}}}
 $('sheetx').onclick=modoru;$('sheet').onclick=e=>{if(e.target===$('sheet'))modoru()};$('back').onclick=modoru;
 const heyaDeru=()=>{document.body.classList.remove('heya');okutta('');if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='トーク';scrollTo(0,0)};
+// 「あとで返す」を送ったら、次に自分が何か送るまで一覧に「返事がまだ」と出す（自分のスマホだけ）
+const ATO={all(){try{return JSON.parse(LS.get('ato')||'{}')}catch(e){return{}}},set(r,v){const x=this.all();if(v)x[r]=1;else delete x[r];LS.set('ato',JSON.stringify(x))}};
+const URA=async f=>{const c=await caches.open('tk-ura'),x=await c.match('/tk-ura');const l=f(x?await x.json():[]);await c.put('/tk-ura',new Response(JSON.stringify(l)))};
+function uraoku(r,m,o,ph){try{const u=firebase.auth().currentUser;URA(l=>[...l,{r,m,ph,text:o.text,from:o.from,fromName:o.fromName,rt:u&&u.refreshToken||'',key:self.FIREBASE_CONFIG.apiKey,pj:self.FIREBASE_CONFIG.projectId,nu:self.NOTIFY_URL||'',shi:(ROOMS[r]||{}).kind==='g'&&/^(了解しました|はい)$/.test(o.text)}]).then(()=>navigator.serviceWorker.ready).then(s=>s.sync&&s.sync.register('tk-mada')).catch(()=>{})}catch(e){}}
 async function okuru(t,ph){if(!room||!me||!me.name){$('err').textContent='まだつながっていません。少し待って、もう一度「送る」を押してください';return false}
   const r=room,ref=db.collection('rooms/'+r+'/messages').doc(),o={text:t.slice(0,2000),from:P,fromName:me.name,at:firebase.firestore.FieldValue.serverTimestamp(),readBy:[P]};$('err').textContent='';
-  RQ.set([...RQ.get(),{r,m:ref.id,t:Date.now()}]);if(!navigator.onLine&&navigator.serviceWorker)navigator.serviceWorker.ready.then(s=>s.sync&&s.sync.register('tk-mada')).catch(()=>{});if(navigator.onLine)okutta(ref.id);
-  try{if(ph){o.th=ph.th;await db.doc('rooms/'+r+'/photos/'+ref.id).set({from:P,img:ph.img,at:firebase.firestore.FieldValue.serverTimestamp()})}await ref.set(o)}
-  catch(e){RQ.set(RQ.get().filter(y=>y.m!==ref.id));okutta('');if(room===r)$('err').textContent='送れませんでした。もう一度押してください';return false}
+  const shizuka=(ROOMS[r]||{}).kind==='g'&&/^(了解しました|はい)$/.test(t);ATO.set(r,t==='あとで返事します');if(!shizuka)RQ.set([...RQ.get(),{r,m:ref.id,t:Date.now()}]);if(!navigator.onLine)uraoku(r,ref.id,o,!!ph);if(navigator.onLine)okutta(ref.id);
+  try{if(ph){o.th=ph.th;await db.doc('rooms/'+r+'/photos/'+ref.id).set({from:P,img:ph.img,at:firebase.firestore.FieldValue.serverTimestamp()})}await ref.set(o);URA(l=>l.filter(y=>y.m!==ref.id)).catch(()=>{})}
+  catch(e){const aru=await ref.get().then(d=>d.exists&&!d.metadata.hasPendingWrites).catch(()=>false);if(aru){ringNow();return true}RQ.set(RQ.get().filter(y=>y.m!==ref.id));okutta('');if(room===r)$('err').textContent='送れませんでした。もう一度押してください';return false}
   ringNow();return true}
 $('send').onclick=async()=>{let t=$('txt').value.trim();if(!t){$('txt').focus();return}if(ISO&&!/^【急ぎ】/.test(t))t='【急ぎ】'+t;ISO=false;isogi();const r=room;if(!me||!me.name){okuru(t);return}$('txt').value='';DR.set(r,'');nagasa();
   if(!await okuru(t)){DR.set(r,t);if(room===r){$('txt').value=t;nagasa()}}};
-const dareni=()=>{const r=ROOMS[room]||{};return r.kind==='g'?roomName(r)+'の'+((r.members||[]).length-1)+'人':roomName(r)+'さん'};
+const KT={'了解しました':'りょうかい しました','できません':'できません','着きました':'つきました','あとで返事します':'あとで へんじします','はい':'はい','確認して、折り返します':'かくにんして おりかえします','電話をください':'でんわを ください','今日、休みます':'きょう やすみます','10分ほど遅れます':'10ぷん おくれます','20分ほど遅れます':'20ぷん おくれます','30分ほど遅れます':'30ぷん おくれます','遅れます。時間はまだ分かりません':'おくれます。じかんは まだ わかりません','お客さんから電話がありました。折り返しをお願いします':'おきゃくさんから でんわが ありました'};
+const dareni=k=>{const r=ROOMS[room]||{},n=((r.members||[]).length-1);return r.kind==='g'?roomName(r)+'の'+(k?' '+n+'にん':n+'人'):k?(yomiP((r.members||[]).find(p=>p!==P))||roomName(r))+'さん':roomName(r)+'さん'};
 // 押し間違いで飛ばないよう、だれに何を送るかを1回見せてから送る（2回目の審査で多かった）
-function kiku1(t){$('kikuT').textContent=dareni()+'に「'+t+'」を送りますか';$('kikuE').textContent='';$('kikuOk').classList.remove('hide');$('kikuOk').onclick=()=>{kikuX();okuru(t)};$('kiku').classList.remove('hide');$('haya').classList.add('hide')}
-function erabu(dai,a){$('kikuT').textContent=dai;$('kikuE').textContent='';$('kikuOk').classList.add('hide');a.forEach(([n,t])=>{const b=el('button','btn sub',n);b.onclick=typeof t==='function'?t:()=>kiku1(t);$('kikuE').append(b)});$('kiku').classList.remove('hide');$('haya').classList.add('hide')}
-document.querySelectorAll('#haya button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='okure')erabu('何分くらい遅れますか',[['10分','10分ほど遅れます'],['20分','20分ほど遅れます'],['30分','30分ほど遅れます'],['分からない','遅れます。時間はまだ分かりません']]);
-  else if(k==='hoka')erabu('ほかの返事',[['はい','はい'],['電話ください','電話をください'],['今日 休みます','今日、休みます'],['お客さんから電話あり','お客さんから電話がありました。折り返しをお願いします'],[ISO?'急ぎの印を外す':'急ぎの印を付ける',()=>{ISO=!ISO;isogi();kikuX();$('txt').focus()}]]);else kiku1(b.dataset.t)});
-let ISO=false;function isogi(){$('txt').placeholder=ISO?'急ぎの文を書く':'ここに書く';$('bar').classList.toggle('iso',ISO)}
-const kikuX=()=>{$('kiku').classList.add('hide');$('haya').classList.remove('hide')};$('kikuNo').onclick=kikuX;
+function kiku1(t){if(LS.get('sugu')==='1'){kikuX();okuru(t);return}$('kikuT').textContent=KANA?dareni(1)+'に「'+(KT[t]||t)+'」を おくりますか':dareni()+'に「'+t+'」を送りますか';$('kikuE').textContent='';$('kikuOk').classList.remove('hide');$('kikuOk').onclick=()=>{kikuX();okuru(t)};kikuO()}
+function erabu(dai,a){$('kikuT').textContent=dai;$('kikuE').textContent='';$('kikuOk').classList.add('hide');a.forEach(([n,t])=>{const b=el('button','btn sub',KANA&&typeof t==='string'?(KT[t]||n):KANA?'いそぎの しるし':n);b.onclick=typeof t==='function'?t:()=>kiku1(t);$('kikuE').append(b)});kikuO()}
+const kikuO=()=>{okutta('');$('err').textContent='';$('kiku').classList.remove('hide');$('bar').classList.add('kiite')};
+document.querySelectorAll('#haya button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='okure')erabu(KANA?'なんぷん おくれますか':'何分くらい遅れますか',[['10分','10分ほど遅れます'],['20分','20分ほど遅れます'],['30分','30分ほど遅れます'],['分からない','遅れます。時間はまだ分かりません']]);
+  else if(k==='hoka')erabu(KANA?'ほかの へんじ':'ほかの返事',[['はい','はい'],['電話ください','電話をください'],['今日 休みます','今日、休みます'],['確認して折り返します','確認して、折り返します'],['お客さんから電話あり','お客さんから電話がありました。折り返しをお願いします'],[ISO?'急ぎの印を外す':'急ぎの印を付ける',()=>{ISO=!ISO;isogi();kikuX();$('txt').focus()}]]);else kiku1(b.dataset.t)});
+let ISO=false;function isogi(){$('txt').placeholder=KANA?'かく':ISO?'急ぎの文':'書く';$('bar').classList.toggle('iso',ISO)}
+const kikuX=()=>{$('kiku').classList.add('hide');$('bar').classList.remove('kiite')};$('kikuNo').onclick=kikuX;
 // 送ったすぐ後は、その場で取り消せる
 let okT=0;function okutta(id){clearTimeout(okT);$('ok').classList.toggle('hide',!id);if(id){$('okx').onclick=()=>torikesu(id);okT=setTimeout(()=>$('ok').classList.add('hide'),12000)}}
 // 写真：スマホの中で小さくしてから送る（長い辺1280、小さい見本320）。場所などの隠れた情報は、描き直すので付かない
@@ -161,7 +169,7 @@ const nameOf=p=>p===P?'自分':(NAME[p]||'名前なし');
 // 1対1は相手の名前、グループは付けた名前
 function roomName(r){if(!r)return'トーク';if(r.kind==='d')return nameOf((r.members||[]).find(p=>p!==P));return r.name||'トーク'}
 const telP=p=>{const x=ORG.people.find(v=>v.p===p),t=String(x&&x.tel||'').replace(/[^0-9]/g,'');return t.length>=10?t:''};
-function head(){const r=ROOMS[room];const te=r&&r.kind==='d'?telP((r.members||[]).find(p=>p!==P)):'';$('tel').classList.toggle('hide',!te);if(te)$('tel').href='tel:'+te;$('title').textContent=matchMedia('(min-width:1000px)').matches?'トーク':roomName(r);$('hn').textContent=roomName(r);$('hy').textContent=r&&r.kind==='d'?yomiP((r.members||[]).find(p=>p!==P)):'';$('talk').classList.toggle('grp',!!r&&r.kind==='g');$('send').textContent=r&&r.kind==='g'?(r.members.length-1)+(KANA?'にんへ おくる':'人へ送る'):(KANA?'おくる':'送る');$('mem').textContent=((r&&r.members)||[]).length+'人 ▸';pinD();$('mem').classList.toggle('hide',!r||r.kind==='d')}
+function head(){const r=ROOMS[room];const te=r&&r.kind==='d'?telP((r.members||[]).find(p=>p!==P)):'';$('tel').classList.toggle('hide',!te);if(te)$('tel').href='tel:'+te;$('title').textContent=matchMedia('(min-width:1000px)').matches?'トーク':roomName(r);$('hn').textContent=roomName(r);$('hy').textContent=r&&r.kind==='d'?yomiP((r.members||[]).find(p=>p!==P)):'';$('talk').classList.toggle('grp',!!r&&r.kind==='g');$('send').textContent=r&&r.kind==='g'?(r.members.length-1)+(KANA?'にんへ おくる':'人へ送る'):(KANA?'おくる':'送る');$('mem').textContent=((r&&r.members)||[]).length+(KANA?'にん':'人')+' ▸';pinD();$('mem').classList.toggle('hide',!r||r.kind==='d')}
 // d は部署1つでも、いくつか（配列）でもよい（ラインワークスと同じ）
 const dl=x=>[].concat(x.d||[]);
 const under=id=>{const ids=[id];for(let i=0;i<ids.length;i++)ORG.depts.filter(d=>d.up===ids[i]&&!ids.includes(d.id)).forEach(d=>ids.push(d.id));return [...new Set(ORG.people.filter(x=>dl(x).some(i=>ids.includes(i))).map(x=>x.p))]};
@@ -181,7 +189,7 @@ function drawOrg(){const q=$('orgq').value.replace(/\s/g,''),T=$('tree');T.textC
   if(q){const box=el('div','dp');const hit=ORG.people.filter(x=>x.name.replace(/\s/g,'').includes(q)||yomi(x).includes(kana(q)));hit.forEach(x=>box.append(person(x)));if(!hit.length)box.append(el('div','nm none','見つかりません'));T.append(box)}
   else if(!ORG.people.length)T.append(el('div','nm none','名簿はまだ入っていません'));else ORG.depts.filter(d=>!d.up).forEach(d=>T.append(dept(d)));
   const n=PICK.size;$('picked').textContent=n?'選んだ人 '+n+'人：'+[...PICK].map(nameOf).join('、'):'1人なら2人のトーク、2人以上ならグループになります';
-  $('gname').classList.toggle('hide',!mk);const g=$('orggo');g.disabled=!n;g.textContent=!n?'トークを始める':ADD?n+'人を足す':n===1?nameOf([...PICK][0])+'さんとトーク':mk?'この名前で作る':'自分も入れて'+(n+1)+'人のグループを作る'}
+  $('gname').classList.toggle('hide',!mk);const g=$('orggo');g.disabled=!n;g.textContent=!n?'トークを始める':ADD?n+'人を足す':n===1?nameOf([...PICK][0])+'さんとトーク':mk?'この名前で作る':(n+1)+'人のグループを作る'}
 $('toOrg').onclick=()=>openOrg();$('orgq').oninput=drawOrg;
 $('orgback').onclick=modoru;const orgTojiru=()=>{$('org').classList.add('hide');if(ADD)openRoom(ADD);else{$('home').classList.remove('hide');$('title').textContent='トーク'}};
 let busy=0;$('orggo').onclick=async()=>{const a=[...PICK];if(!a.length||busy)return;
@@ -203,23 +211,29 @@ $('mleave').onclick=()=>{const b=$('mleave');if(b.textContent!=='本当に抜け
 
 // ===== 言葉で探す（自分が入っている部屋だけ。新しい方から1部屋500件まで） =====
 let TOBU=null,SAG=0,FUKASA=500;const FU2=t=>kana(String(t).normalize('NFKC')).toLowerCase().replace(/\s/g,'');
-$('q').oninput=()=>{clearTimeout(SAG);const q=FU2($('q').value);FUKASA=500;$('rooms').classList.toggle('hide',!!q);$('hits').classList.toggle('hide',!q);if(!q){$('hits').textContent='';return}$('hits').textContent='探しています…';SAG=setTimeout(()=>sagasu(q),350)};
+$('q').oninput=()=>{clearTimeout(SAG);const q=FU2($('q').value);FUKASA=500;$('rooms').classList.toggle('hide',!!q);$('hits').classList.toggle('hide',!q);$('qdl').classList.toggle('on',!!q);if(!q){$('hits').textContent='';return}$('hits').textContent='探しています…';SAG=setTimeout(()=>sagasu(q),350)};
 function iro(t){const s=el('small'),w=$('q').value.trim(),i=w?t.indexOf(w):-1;if(i<0)s.textContent=t;else s.append(t.slice(0,i),el('mark','',w),t.slice(i+w.length));return s}
 const tlabel2=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+$('qd').onchange=()=>{const v=$('qd').value.split('-').map(Number);if(v[1]){$('q').value=v[1]+'/'+v[2];$('q').oninput()}};
 async function sagasu(q){if(!db)return;const H=[];let MADA=0;const hd=q.match(/^(\d{1,2})(?:月|\/)(\d{1,2})日?$/);try{for(const id of Object.keys(ROOMS)){const r=ROOMS[id];const j=(r.joined||{})[P];let c=db.collection('rooms/'+id+'/messages');if(j)c=c.where('at','>=',j);const s=await c.orderBy('at','desc').limit(FUKASA).get();
     if(FU2(roomName(r)).includes(q)||r.kind==='d'&&yomiP((r.members||[]).find(p=>p!==P)).includes(q))H.push({id,t:Infinity,r});let n=0;if(s.size>=FUKASA)MADA=1;s.docs.forEach(d=>{n++;const m=d.data({serverTimestamps:'estimate'});const dd=new Date(tms(m.at)),hi=hd&&dd.getMonth()+1==hd[1]&&dd.getDate()==hd[2];if(!m.del&&(hi||FU2(m.text).includes(q)))H.push({id,r,m,mid:d.id,n,t:tms(m.at)})})}}catch(e){$('hits').textContent='探せませんでした。電波のある所でもう一度';return}
-  if(FU2($('q').value)!==q)return;const T=$('hits');T.textContent='';H.sort((a,b)=>b.t-a.t).slice(0,60).forEach(h=>{const b=el('button','room'),x=el('span','rx');x.append(el('b','',roomName(h.r)),iro(h.m?(h.m.from===P?'自分':h.m.fromName||'')+'：'+mijika(h.m.text):'この人・グループを開く'));const y=el('span','ry');y.append(el('small','',h.m?(new Date(h.t).getMonth()+1)+'/'+new Date(h.t).getDate()+' '+tlabel2(h.t):''));b.append(x,y,el('span','ya','›'));b.onclick=()=>{if(h.m){TOBU=h.mid;SAKI=h.n+20}openRoom(h.id)};T.append(b)});
+  if(FU2($('q').value)!==q)return;const T=$('hits');T.textContent='';H.sort((a,b)=>b.t-a.t).slice(0,60).forEach(h=>{const b=el('button','room'),x=el('span','rx');const na=el('span','rn'),yo=h.r.kind==='d'?yomiP((h.r.members||[]).find(p=>p!==P)):'';na.append(el('b','',roomName(h.r)));if(yo)na.append(el('i','',yo));if(h.m){const rt=el('span','rt');rt.append(el('time','',(new Date(h.t).getMonth()+1)+'/'+new Date(h.t).getDate()+' '+tlabel2(h.t)));na.append(rt)}x.append(na,iro(h.m?(h.m.from===P?'自分':h.m.fromName||'')+'：'+mijika(h.m.text):'この人・グループを開く'));b.append(x,el('span','ya','›'));b.onclick=()=>{if(h.m){TOBU=h.mid;SAKI=h.n+20}openRoom(h.id)};T.append(b)});
   if(!H.length)T.append(el('div','nm none','見つかりません'));if(MADA){const b=el('button','btn sub','もっと昔も探す');b.onclick=()=>{FUKASA+=2000;b.textContent='探しています…';sagasu(q)};T.append(b)}}
 // 設定：字の大きさ／夜は鳴らさない（22時から朝5時。このスマホだけ）
-function ji(n){document.body.classList.toggle('dai',n===2);$('q').placeholder=n===2?'さがす':'言葉・名前・日付（12/3）';document.documentElement.style.setProperty('--ji',[1,1.18,1.4][n]||1);document.querySelectorAll('#jis button').forEach((b,i)=>b.classList.toggle('on',i===n))}
+function ji(n){document.body.classList.toggle('dai',n===2);document.documentElement.style.setProperty('--ji',[1,1.18,1.4][n]||1);document.querySelectorAll('#jis button').forEach((b,i)=>b.classList.toggle('on',i===n))}
 // 暗い画面・ひらがなの画面（このスマホだけ）
-const MOTO=new Map(),HIRA=[['#toOrg','あいてを えらぶ'],['#okx','けす'],['#send','おくる'],['#cam','しゃしん'],['#back','◀ もどる'],['#kikuOk','おくる'],['#seto','せってい'],['#sheetx','とじる'],['#mx','とじる'],['#setx','とじる'],['#phok','この しゃしんを おくる'],['#mou','まだの ひとだけ もういちど ならす']];
-let KANA=0;function kotoba(n){KANA=n;document.querySelectorAll('#haya button').forEach(b=>{if(!MOTO.has(b))MOTO.set(b,b.textContent);b.textContent=n?b.dataset.h:MOTO.get(b)});HIRA.forEach(([q,t])=>{const e=document.querySelector(q);if(!MOTO.has(e))MOTO.set(e,e.textContent);e.textContent=n?t:MOTO.get(e)});document.querySelectorAll('#kos button').forEach((b,i)=>b.classList.toggle('on',i===n));if(room){head();drawMsgs()}}
+const MOTO=new Map(),HIRA=[['#toOrg','あいて'],['#pinD','だいじ'],['#okT','おくりました'],['#kikuNo','やめる'],['#okx','けす'],['#send','おくる'],['#cam','しゃしん'],['#back','◀ もどる'],['#kikuOk','おくる'],['#seto','せってい'],['#sheetx','とじる'],['#mx','とじる'],['#setx','とじる'],['#phok','この しゃしんを おくる'],['#mou','まだの ひとだけ もういちど ならす']];
+let KANA=0;function kotoba(n){KANA=n;document.querySelectorAll('#haya button').forEach(b=>{if(!MOTO.has(b))MOTO.set(b,b.textContent);b.textContent=n?b.dataset.h:MOTO.get(b)});HIRA.forEach(([q,t])=>{const e=document.querySelector(q);if(!MOTO.has(e))MOTO.set(e,e.textContent);e.textContent=n?t:MOTO.get(e)});document.querySelectorAll('#kos button').forEach((b,i)=>b.classList.toggle('on',i===n));isogi();if(room){head();drawMsgs()}}
 function kurai(n){document.documentElement.classList.toggle('yami',n===1);document.querySelectorAll('#yas button').forEach((b,i)=>b.classList.toggle('on',i===n))}
 kurai(+(LS.get('yami')||0));document.querySelectorAll('#yas button').forEach((b,i)=>b.onclick=()=>{LS.set('yami',i);kurai(i)});setTimeout(()=>kotoba(+(LS.get('kana')||0)),0);document.querySelectorAll('#kos button').forEach((b,i)=>b.onclick=()=>{LS.set('kana',i);kotoba(i)});
 ji(+(LS.get('ji')||0));document.querySelectorAll('#jis button').forEach((b,i)=>b.onclick=()=>{LS.set('ji',i);ji(i)});
 async function yoru(v){try{const c=await caches.open('hs-conf');await c.put('/hs-yoru',new Response(v?'1':'0'))}catch(e){}LS.set('yoru',v?'1':'');$('yo1').classList.toggle('on',!!v);$('yo0').classList.toggle('on',!v)}
 yoru(LS.get('yoru')==='1');$('yo0').onclick=()=>yoru(0);$('yo1').onclick=()=>yoru(1);
+function sugu(n){LS.set('sugu',n);document.querySelectorAll('#oks button').forEach((b,i)=>b.classList.toggle('on',i===n))}
+sugu(+(LS.get('sugu')||0));document.querySelectorAll('#oks button').forEach((b,i)=>b.onclick=()=>sugu(i));
+async function yasu(t){try{const c=await caches.open('hs-conf');await c.put('/hs-yasumi',new Response(String(t)))}catch(e){}LS.set('yasu',t);yasuD()}
+function yasuD(){const on=+(LS.get('yasu')||0)>Date.now();$('yasu').classList.toggle('on',on);$('yasu').textContent=on?'鳴らしていません（押すと戻す）':'あしたの朝5時まで鳴らさない'}
+$('yasu').onclick=()=>{const d=new Date();if(d.getHours()>=5)d.setDate(d.getDate()+1);d.setHours(5,0,0,0);yasu(+(LS.get('yasu')||0)>Date.now()?0:+d)};yasuD();
 $('seto').onclick=()=>{$('setsu').classList.remove('hide');fukaku()};$('setx').onclick=modoru;$('setsu').onclick=e=>{if(e.target===$('setsu'))modoru()};
 // 下の段の高さが変わっても、最後の文とボタンが隠れないようにする
 if(self.ResizeObserver)new ResizeObserver(()=>{const s=soko();document.documentElement.style.setProperty('--bar',$('bar').offsetHeight+'px');if(s&&room)sokohe()}).observe($('bar'));

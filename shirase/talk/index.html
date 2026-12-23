@@ -14,7 +14,7 @@ main{padding:12px;max-width:640px;margin:auto}body.heya>header,body:has(#org:not
 .room,.card1{display:flex;gap:12px;align-items:center;width:100%;min-height:76px;padding:12px;border:2px solid var(--sen);border-radius:14px;background:#fff;text-align:left;margin:0 0 10px;text-decoration:none;color:var(--ink)}
 .room.new{border-color:var(--ao)}.card1.aka{border-color:#d93025;background:#fff6f5}
 .ic{flex:none;width:44px;height:44px;border-radius:10px;background:#e3edf8;color:var(--ao);font-weight:900;font-size:23px;display:flex;align-items:center;justify-content:center}.ic.g{background:#e3f3e8;color:#176b35}.aka .ic{background:#d93025;color:#fff}
-.rx{flex:1;min-width:0}.rx b{font-size:calc(22px*var(--ji))}.rn{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.rn b{white-space:nowrap}.rn time{margin-left:auto;font-weight:700;white-space:nowrap;font-size:calc(18px*var(--ji));color:#26384a}.rn i{font-style:normal;white-space:nowrap;font-size:calc(17px*var(--ji));color:#33475b}
+.rx{flex:1;min-width:0}.rx b{font-size:calc(22px*var(--ji))}.rn{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.rn b{white-space:nowrap}.dai .rn time{font-size:18px}.dai .badge{font-size:19px;padding:0 9px}.rt{margin-left:auto;display:flex;gap:6px;align-items:baseline;white-space:nowrap}.rn time{font-weight:700;white-space:nowrap;font-size:calc(18px*var(--ji));color:#26384a}.rn i{font-style:normal;white-space:nowrap;font-size:calc(17px*var(--ji));color:#33475b}
 .rx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(19px*var(--ji));color:#26384a}.room.new .rx small{font-weight:700;color:#000;-webkit-line-clamp:4}
 .ry{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ry small{font-size:calc(17px*var(--ji));color:#26384a;font-weight:700;white-space:nowrap}.ya{color:var(--ao);font-weight:900;font-size:28px;flex:none}
 .badge{background:#d1131f;color:#fff;border-radius:999px;padding:1px 12px;font-size:calc(19px*var(--ji));font-weight:900}
@@ -58,37 +58,45 @@ input,textarea{width:100%;font:inherit;font-size:calc(21px*var(--ji));color:var(
 #haya button{min-height:58px;font-size:calc(19px*min(var(--ji),1.12))}.dai #haya button{font-size:calc(13.4px*var(--ji))}.dai .rn i{display:none}.over small,.card1 small{-webkit-line-clamp:4}#kikuE{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kikuE:empty{display:none}#kikuE .btn{margin:0;font-size:calc(19px*min(var(--ji),1.2))}#kiku{margin-bottom:8px}#kiku .btns .btn{flex:1;margin-top:8px}
 #toOrg{position:sticky;bottom:10px;box-shadow:0 0 0 8px #eef2f7}
 html.yami{filter:invert(.92) hue-rotate(180deg);background:#eef2f7}html.yami img{filter:invert(1) hue-rotate(180deg)}
+.kiite #haya,.kiite #kaki,#bar:has(#txt:focus) #haya{display:none}
+.dai #haya{grid-template-columns:1fr 1fr}.dai #haya button{font-size:calc(17px*var(--ji));min-height:54px}.dai #kaku{order:0;flex:1 1 0}.dai #cam{flex:0 0 auto;padding:0 10px}.dai #send{flex-basis:100%}.dai #bar:not(:has(#txt:focus)):has(#txt:placeholder-shown) #send{display:none}
+#sagasu{display:flex;gap:8px;margin-bottom:10px}#sagasu #q{margin:0;flex:1;min-width:0}#sagasu #toOrg{position:static;box-shadow:none;margin:0;width:auto;flex:none;min-height:56px;font-size:calc(19px*min(var(--ji),1.2))}#qd{margin-bottom:10px;min-height:52px}#home:not(:has(#sagasu:focus-within,#qdl:focus-within)) #qdl:not(.on){display:none}#qdl{font-weight:800;display:block}
+#err{color:var(--ink)}.ryo.dame{background:#b3261e}.ryo.oku{background:#8a5300}
+@media(min-width:1000px){body.heya #home{padding-bottom:12px}}
 </style></head><body>
-<header><a class="mo back" href="../">◀ 手帳</a><h1 id="title">トーク</h1><span id="who" class="hide"></span><button class="mo" id="seto">設定</button></header>
+<header><a class="mo back" href="../">◀ 手帳</a><h1><span id="title">トーク</span><small id="who"></small></h1><button class="mo" id="seto">設定</button></header>
 <main>
 <section id="home">
  <div id="off" class="hide" role="status">電波がありません。書いた文は残ります。電波のある所で、もう一度トークを開くと送ります</div>
  <div id="state" role="status"></div><button class="btn hide" id="retry">もう一度つなぐ</button>
  <a id="bell" class="card1 aka hide" href="../"><span class="ic">音</span><span class="rx"><b>音を出す</b><small>押して「許可」を選ぶと、ここは消えます</small></span><span class="ya">›</span></a>
- <input id="q" type="search" placeholder="言葉・名前・日付（12/3）" aria-label="言葉や名前でさがす" autocomplete="off">
+ <div id="sagasu"><input id="q" type="search" placeholder="さがす" aria-label="言葉や名前でさがす" autocomplete="off"><button class="btn" id="toOrg">相手を選ぶ</button></div><label id="qdl">日付でさがす<input id="qd" type="date"></label>
  <div id="rooms"></div><div id="hits" class="hide"></div>
- <button class="btn" id="toOrg">相手を選んで話す</button>
 </section>
 <section id="talk" class="hide"><div class="bar1"><button class="mo" id="back">◀ 戻る</button><span class="nam"><b id="hn"></b><small id="hy"></small></span><a class="mo hide" id="tel">電話</a><button class="mo" id="mem"></button></div>
- <button id="pin" class="hide"><b>大事</b><span id="pinT"></span></button><button class="btn sub hide" id="mae">前のトークを見る</button><div id="msgs"></div><button id="atara" class="hide">新しい文があります ▼</button>
- <div id="bar"><div id="err" role="alert"></div><div id="ok" class="hide" role="status"><span>送りました</span><button id="okx">取り消す</button></div>
+ <button id="pin" class="hide"><b id="pinD">大事</b><span id="pinT"></span></button><button class="btn sub hide" id="mae">前のトークを見る</button><div id="msgs"></div><button id="atara" class="hide">新しい文があります ▼</button>
+ <div id="bar"><div id="err" role="alert"></div><div id="ok" class="hide" role="status"><span id="okT">送りました</span><button id="okx">取り消す</button></div>
   <div id="kiku" class="hide"><b id="kikuT"></b><div id="kikuE"></div><div class="btns"><button class="btn on" id="kikuOk">送る</button><button class="btn usu" id="kikuNo">やめる</button></div></div><div id="haya"><button data-t="了解しました" data-h="りょうかい">了解</button><button data-t="できません" data-h="できない">できません</button><button data-k="okure" data-h="おくれる">遅れます</button><button data-t="着きました" data-h="ついた">着いた</button><button data-t="あとで返事します" data-h="あとで">あとで返す</button><button data-k="hoka" data-h="ほか ▸">ほか ▸</button></div>
-  <div id="kaki"><button id="cam" aria-label="写真を送る">写真</button><input id="file" type="file" accept="image/*" class="hide"><div id="kaku"><textarea id="txt" placeholder="ここに書く" aria-label="書く所" maxlength="2000" rows="1"></textarea><span id="nokori"></span></div><button id="send">送る</button></div></div></section>
+  <div id="kaki"><button id="cam" aria-label="写真を送る">写真</button><input id="file" type="file" accept="image/*" class="hide"><div id="kaku"><textarea id="txt" placeholder="書く" aria-label="書く所" maxlength="2000" rows="1"></textarea><span id="nokori"></span></div><button id="send">送る</button></div></div></section>
 <section id="org" class="hide"><div class="bar1"><button class="mo" id="orgback">◀ 戻る</button><span class="nam"><b>だれと話す</b></span></div><div id="ow">
  <input id="orgq" aria-label="名前でさがす" placeholder="名前でさがす（ひらがなでも）" autocomplete="off" style="margin-top:12px"><div id="tree"></div></div>
  <div id="orgbar"><div id="picked"></div><div id="gname" class="hide"><label for="gn">グループの名前</label><input id="gn" maxlength="40"></div><button class="btn" id="orggo"></button></div></section>
 <div id="msheet" class="over hide" role="dialog" aria-label="入っている人"><div class="overin"><h2 id="mT"></h2><div id="mL"></div>
  <button class="btn sub" id="madd">人を足す</button><button class="btn" id="mx">閉じる</button><button class="btn abu hanasu" id="mhazu">人を外す</button><button class="btn abu" id="mleave">このグループを抜ける</button></div></div>
 <div id="sheet" class="over hide" role="dialog" aria-label="だれが読んだか"><div class="overin"><div id="sheetmsg"></div>
- <h2 id="noT"></h2><div id="noL"></div><button class="btn on hide" id="mou">まだの人だけ もう一度鳴らす</button><h2 id="yesT"></h2><div id="yesL"></div><button class="btn sub" id="tome">この文を上に留める</button><button class="btn" id="sheetx">閉じる</button><button class="btn abu hanasu" id="kesu">この文を取り消す</button></div></div>
+ <h2 id="noT"></h2><button class="btn on hide" id="mou">まだの人だけ もう一度鳴らす</button><div id="noL"></div><h2 id="yesT"></h2><div id="yesL"></div><button class="btn sub" id="tome">この文を上に留める</button><button class="btn" id="sheetx">閉じる</button><button class="btn abu hanasu" id="kesu">この文を取り消す</button></div></div>
 <div id="phbox" class="over hide" role="dialog" aria-label="写真を送る"><div class="overin"><h2 id="phT"></h2><img id="phimg" alt="送る写真"><input id="phtx" maxlength="200" placeholder="ひとこと（無くてもよい）" aria-label="写真に付けるひとこと"><button class="btn on" id="phok">この写真を送る</button><button class="btn usu" id="phno">やめる</button></div></div>
 <div id="miru" class="over hide" role="dialog" aria-label="写真"><div class="overin"><img id="mirui" alt="写真"><button class="btn" id="mirux">閉じる</button></div></div>
 <div id="setsu" class="over hide" role="dialog" aria-label="設定"><div class="overin"><h2>字の大きさ</h2><div id="jis"><button class="btn sub">ふつう</button><button class="btn sub">大きい</button><button class="btn sub">とても大きい</button></div>
  <h2>夜の音（22時から朝5時）</h2><div id="yos"><button class="btn sub" id="yo0">鳴らす</button><button class="btn sub" id="yo1">鳴らさない</button></div>
+ <p>【急ぎ】の印が付いた文は、夜も鳴ります。</p><h2>今日は休み</h2><button class="btn sub" id="yasu">あしたの朝5時まで鳴らさない</button>
+ <h2>返事のボタン</h2><div id="oks" class="jis"><button class="btn sub">確かめて送る</button><button class="btn sub">すぐ送る</button></div>
+ <h2>声で書く</h2><p>書く所を押すと、キーボードが出ます。その中のマイクの絵を押して話します。</p>
  <h2>画面</h2><div id="yas" class="jis"><button class="btn sub">ふつう</button><button class="btn sub">暗い</button></div>
  <h2>ことば</h2><div id="kos" class="jis"><button class="btn sub">ふつう</button><button class="btn sub">ひらがな</button></div>
  <h2>音をためす</h2><a class="btn sub" href="../">自分のスマホを鳴らす</a>
  <h2>だれが見られるか</h2><p>トークは、入っている人だけが読めます。会社の管理をする人は、必要なときに中身を確かめられます。</p><p>「読んだ人」の名前が出るのは、文を送った人だけです。場所や、読んだ時刻は出ません。</p><p>送った文は、取り消すまで残ります。</p>
+ <h2>会社を辞めた人</h2><p>会社が名簿から外すと、その人のスマホでは読めなくなります。</p>
  <h2>スマホを替えたら</h2><p>エリア長に言って、新しいスマホに手帳を入れてもらいます。前の文は、そのまま出ます。</p>
  <h2>スマホを落としたら</h2><p>すぐエリア長に言ってください。会社がそのスマホだけを止めます。ふだんから、スマホに画面のロックをかけてください。</p><div class="tojiru"><button class="btn" id="setx">閉じる</button></div></div></div>
 </main>

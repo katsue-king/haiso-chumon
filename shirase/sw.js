@@ -14,7 +14,7 @@ self.addEventListener('push', function (e) {
     }).then(function (m) {
       m = m || { title: '花梨 配送の知らせ', body: '新しい知らせがあります。開いて見てください', url: '' };
       // 前の知らせを閉じて1通だけにする（たまるとスマホが音なしにするため。2026-12-16 営業手帳で確かめた）
-      return yoruka().then(function (yo) { return self.registration.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); }).catch(function () {}).then(function () {
+      return yoruka(m.body).then(function (yo) { return self.registration.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); }).catch(function () {}).then(function () {
         return self.registration.showNotification(m.title || '花梨 配送の知らせ', {
           body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: (yo ? 'hs-yoru-' : 'hs-') + (m.t || Date.now()),
           renotify: !yo, silent: yo, requireInteraction: true, vibrate: yo ? undefined : [400, 200, 400, 200, 800], data: { url: m.url || '' }
@@ -27,7 +27,7 @@ self.addEventListener('push', function (e) {
   );
 });
 // 2026-12-23 本人が設定で「夜は鳴らさない」にしたスマホだけ、22時から朝5時は音を出さずに届ける（知らせ自体は残る）
-function yoruka() { var h = new Date().getHours(); if (h >= 5 && h < 22) return Promise.resolve(false); return caches.open('hs-conf').then(function (c) { return c.match('/hs-yoru'); }).then(function (r) { return r ? r.text() : '0'; }).then(function (t) { return t === '1'; }).catch(function () { return false; }); }
+function yoruka(b) { if (/【急ぎ】/.test(b || '')) return Promise.resolve(false); var n = new Date().getHours(), yo = n < 5 || n >= 22; return caches.open('hs-conf').then(function (c) { return Promise.all(['/hs-yoru', '/hs-yasumi'].map(function (k) { return c.match(k).then(function (r) { return r ? r.text() : '0'; }); })); }).then(function (t) { return (yo && t[0] === '1') || Number(t[1]) > Date.now(); }).catch(function () { return false; }); }
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(function () {});
