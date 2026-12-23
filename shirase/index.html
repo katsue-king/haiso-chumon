@@ -54,13 +54,24 @@ b.onclick=function(){
     /* 2026-12-16 スマホには残っているが表から消えているとき：自分で登録し直して鳴らす（ボタンを何度も押させない） */
     return reg.pushManager.getSubscription().then(function(x){if(!x)throw new Error('もう一度ボタンを押してください');return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent])}).then(function(){return api('pushTestHaisou',[N,T])}).then(function(){say('登録し直しました。鳴れば大丈夫です')}).catch(function(e2){say(e2.message)})});return}
   if(Notification.permission==='denied'){say('スマホの設定で通知が止められています。エリア長に言ってください');return}
-  say('準備しています…');
+  say('準備しています…画面に「許可」が出たら押してください');
   Notification.requestPermission().then(function(p){
-    if(p!=='granted'){say('「許可」を押してください。もう一度ボタンを押せます');return}
-    return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(x){
-      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
-    });
+    if(p!=='granted'){say('まだ許可になっていません。この画面を写真でエリア長に送ってください（印：'+shirushi(p)+'）');return}
+    return touroku();
   }).catch(function(e){say('登録できませんでした：'+(e&&e.message||e))});
 };
+/* 2026-12-23 許可の返事が「まだ」で終わっても、あとから許可になったら自分で登録を進める。印＝止まった所を写真で見分けるため（番号・名前は入れない） */
+function shirushi(p){var v=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'?';return p+'・'+Notification.permission+'・'+v+'・'+(matchMedia('(display-mode: standalone)').matches?'アプリ':'画面')}
+var yatteru=false;
+function touroku(){
+  if(yatteru||on||!N||!reg)return Promise.resolve();yatteru=true;
+  return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(x){
+      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
+    }).then(function(){yatteru=false},function(e){yatteru=false;throw e});
+}
+function atokara(){if(Notification.permission==='granted'&&!on&&osita)touroku().catch(function(e){say('登録できませんでした：'+(e&&e.message||e))})}
+var osita=false;b.addEventListener('click',function(){osita=true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)atokara()});
+try{navigator.permissions.query({name:'notifications'}).then(function(x){x.onchange=atokara}).catch(function(){})}catch(e){}
 </script>
 </body></html>

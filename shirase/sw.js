@@ -14,18 +14,20 @@ self.addEventListener('push', function (e) {
     }).then(function (m) {
       m = m || { title: '花梨 配送の知らせ', body: '新しい知らせがあります。開いて見てください', url: '' };
       // 前の知らせを閉じて1通だけにする（たまるとスマホが音なしにするため。2026-12-16 営業手帳で確かめた）
-      return self.registration.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); }).catch(function () {}).then(function () {
+      return yoruka().then(function (yo) { return self.registration.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); }).catch(function () {}).then(function () {
         return self.registration.showNotification(m.title || '花梨 配送の知らせ', {
-          body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'hs-' + (m.t || Date.now()),
-          renotify: true, requireInteraction: true, vibrate: [400, 200, 400, 200, 800], data: { url: m.url || '' }
+          body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: (yo ? 'hs-yoru-' : 'hs-') + (m.t || Date.now()),
+          renotify: !yo, silent: yo, requireInteraction: true, vibrate: yo ? undefined : [400, 200, 400, 200, 800], data: { url: m.url || '' }
         }).then(function () {
           // 2026-12-21 勝江さん「アプリのアイコンにも通知があるってのがわかるようにして」：アイコンに印を付ける（読んだら消す）
           if (self.navigator && self.navigator.setAppBadge) return self.navigator.setAppBadge(1).catch(function () {});
         });
-      });
+      }); });
     })
   );
 });
+// 2026-12-23 本人が設定で「夜は鳴らさない」にしたスマホだけ、22時から朝5時は音を出さずに届ける（知らせ自体は残る）
+function yoruka() { var h = new Date().getHours(); if (h >= 5 && h < 22) return Promise.resolve(false); return caches.open('hs-conf').then(function (c) { return c.match('/hs-yoru'); }).then(function (r) { return r ? r.text() : '0'; }).then(function (t) { return t === '1'; }).catch(function () { return false; }); }
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   if (self.navigator && self.navigator.clearAppBadge) self.navigator.clearAppBadge().catch(function () {});
