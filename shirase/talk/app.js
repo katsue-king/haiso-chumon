@@ -39,7 +39,7 @@ async function start(){
   db.collection('rooms').where('members','array-contains',P).onSnapshot(q=>{
     ROOMS={};q.forEach(x=>{ROOMS[x.id]=x.data({serverTimestamps:'estimate'})});watchLast();drawRooms();if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)$('back').onclick();else{wait=0;head();drawMsgs()}}},no);
   db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
-  bell();
+  bell();db.waitForPendingWrites().then(ringNow).catch(()=>{});
   const h=location.hash.match(/^#talk\/([A-Za-z0-9_-]+)/);if(h)openRoom(h[1]);
 }
 // トークの一覧。新しい順。読んでいない数と、最後の1行を出す。数は自分のスマホで数える（読んだ印が無いもの）
@@ -63,7 +63,7 @@ function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;room=id;MSGS=[];$(
   if(unsub)unsub();
   // あとから入った人は、入ったあとの分だけ読める（2026-12-22 勝江さん）
   const j=(ROOMS[id]&&ROOMS[id].joined||{})[P];let qy=db.collection('rooms/'+id+'/messages');if(j)qy=qy.where('at','>=',j);
-  unsub=qy.orderBy('at').limitToLast(80).onSnapshot(q=>{const n0=MSGS.length;MSGS=[];q.forEach(d=>MSGS.push({id:d.id,ref:d.ref,m:d.data()}));
+  unsub=qy.orderBy('at').limitToLast(80).onSnapshot({includeMetadataChanges:true},q=>{const n0=MSGS.length;MSGS=[];q.forEach(d=>MSGS.push({id:d.id,ref:d.ref,m:d.data({serverTimestamps:'estimate'}),wait:d.metadata&&d.metadata.hasPendingWrites}));
     drawMsgs();if(MSGS.length!==n0)scrollTo(0,document.body.scrollHeight);markRead()},no)}
 // 読んだ人・まだの人（送った本人は数えない）
 function readers(m){const r=ROOMS[room]||{},nm=r.names||{},rb=m.readBy||[];const jn=r.joined||{},ms=t=>t&&t.toDate?+t.toDate():0,at=ms(m.at);const a=(r.members||[]).filter(p=>p!==m.from&&!(at&&ms(jn[p])>at)).map(p=>({p,name:p===P?'自分':(NAME[p]||nm[p]||'名前なし'),read:rb.includes(p)}));
@@ -71,10 +71,10 @@ function readers(m){const r=ROOMS[room]||{},nm=r.names||{},rb=m.readBy||[];const
 function readLabel(m){const c=readers(m);if(!c.all.length)return'';if(c.all.length===1)return c.yes.length?'既読':'まだ読んでいません';
   return c.no.length?'既読 '+c.yes.length+'人・まだ '+c.no.length+'人':'全員が既読'}
 function drawMsgs(){$('msgs').textContent='';
-  MSGS.forEach(({id,m})=>{const el=document.createElement('div');el.className='m'+(m.from===P?' me':'');
+  MSGS.forEach(({id,m,wait})=>{const el=document.createElement('div');el.className='m'+(m.from===P?' me':'');
     const t=m.at&&m.at.toDate?m.at.toDate():new Date();el.textContent=m.text;
     const s=document.createElement('small');s.textContent=(m.fromName||'')+' '+t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');el.appendChild(s);
-    const lb=readLabel(m);if(lb){const b=document.createElement('button');b.type='button';b.className='rd'+(readers(m).no.length?'':' all');b.textContent=lb+' ▸';b.onclick=()=>openSheet(id);el.appendChild(b)}
+    const lb=wait&&m.from===P&&!navigator.onLine?'電波がつながったら送ります':readLabel(m);if(lb){const b=document.createElement('button');b.type='button';b.className='rd'+(readers(m).no.length?'':' all');b.textContent=lb+' ▸';b.onclick=()=>openSheet(id);el.appendChild(b)}
     $('msgs').appendChild(el)});
   if(sheetId)fillSheet()}
 // 画面を本当に見ているときだけ「読んだ」にする（ポケットの中・ほかのアプリを見ている間は付けない）
@@ -90,10 +90,18 @@ function fillSheet(){const x=MSGS.find(v=>v.id===sheetId);if(!x)return closeShee
 $('sheetx').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
 $('back').onclick=()=>{if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='トーク';history.replaceState(null,'',location.pathname)};
 $('send').onclick=async()=>{const t=$('txt').value.trim();if(!t||!room||!me)return;$('txt').value='';const r=room;
-  const ref=db.collection('rooms/'+r+'/messages').doc();try{await ref.set({text:t.slice(0,2000),from:P,fromName:me.name,at:firebase.firestore.FieldValue.serverTimestamp(),readBy:[P]})}catch(e){$('txt').value=t;$('err').textContent='送れませんでした。もう一度「送る」を押してください';return}
+  const ref=db.collection('rooms/'+r+'/messages').doc();RQ.set([...RQ.get(),{r,m:ref.id,t:Date.now()}]);try{await ref.set({text:t.slice(0,2000),from:P,fromName:me.name,at:firebase.firestore.FieldValue.serverTimestamp(),readBy:[P]})}catch(e){RQ.set(RQ.get().filter(y=>y.m!==ref.id));$('txt').value=t;$('err').textContent='送れませんでした。もう一度「送る」を押してください';return}
   $('err').textContent='';
   // 通知の窓口へ（相手のスマホを鳴らす）。だれが送ったかは窓口が本人の印（idToken）で確かめる。画面は待たない
-  fetch(self.NOTIFY_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'talkPush',args:[r,ref.id,await firebase.auth().currentUser.getIdToken()]})}).catch(()=>{})};
+  ringNow()};
+// 相手のスマホを鳴らす。電波が切れた・途中で閉じたときのために、鳴らし終わるまでスマホに控えておき、次に開いたときにやり直す
+const RQ={get(){try{return JSON.parse(LS.get('ring')||'[]')}catch(e){return[]}},set(a){LS.set('ring',JSON.stringify(a.slice(-30)))}};
+let ringing=0;
+async function ringNow(){if(ringing)return;ringing=1;try{for(const x of RQ.get()){if(Date.now()-x.t>864e5){RQ.set(RQ.get().filter(y=>y.m!==x.m));continue}
+    const r=await fetch(self.NOTIFY_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'talkPush',args:[x.r,x.m,await firebase.auth().currentUser.getIdToken()]})});
+    const j=await r.json();if(j&&j.ok)RQ.set(RQ.get().filter(y=>y.m!==x.m));else break}}catch(e){}finally{ringing=0}
+  if(RQ.get().length)setTimeout(ringNow,15000)}
+addEventListener('online',ringNow);
 // ===== 組織図（2026-12-22 勝江さん「ラインワークスみたいに組織図で」）=====
 // org/tree＝{depts:[{id,name,up}],people:[{p,name,d,role}]}。書くのは会社アカウントのプログラムだけ
 let ORG={depts:[],people:[]},NAME={},PICK=new Set(),DEPT=null,OPEN=new Set(),ADD=null,wait=0,mk=0;
