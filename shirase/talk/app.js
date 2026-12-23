@@ -39,7 +39,7 @@ async function start(){
   db.doc('people/'+P).onSnapshot(s=>{me=s.data()||{};const h={name:me.name};LS.set('home',JSON.stringify(h));drawHome(h);$('state').textContent=''},no);
   db.collection('rooms').where('members','array-contains',P).onSnapshot(q=>{
     ROOMS={};q.forEach(x=>{ROOMS[x.id]=x.data({serverTimestamps:'estimate'})});watchLast();drawRooms();if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)heyaDeru();else{wait=0;head();drawMsgs()}}},no);
-  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
+  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};if(LS.get('yoru')===null){const j=(ORG.people||[]).find(x=>x.p===P);if(j&&![].concat(j.d||[]).includes('area')&&!/部長/.test(j.role||''))yoru(1)}NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
   bell();db.waitForPendingWrites().then(ringNow).catch(()=>{});
   const h=location.hash.match(/^#talk\/([A-Za-z0-9_-]+)/);if(h)openRoom(h[1]);
 }
@@ -227,8 +227,8 @@ let KANA=0;function kotoba(n){KANA=n;document.querySelectorAll('#haya button').f
 function kurai(n){document.documentElement.classList.toggle('yami',n===1);document.querySelectorAll('#yas button').forEach((b,i)=>b.classList.toggle('on',i===n))}
 kurai(+(LS.get('yami')||0));document.querySelectorAll('#yas button').forEach((b,i)=>b.onclick=()=>{LS.set('yami',i);kurai(i)});setTimeout(()=>kotoba(+(LS.get('kana')||0)),0);document.querySelectorAll('#kos button').forEach((b,i)=>b.onclick=()=>{LS.set('kana',i);kotoba(i)});
 ji(+(LS.get('ji')||0));document.querySelectorAll('#jis button').forEach((b,i)=>b.onclick=()=>{LS.set('ji',i);ji(i)});
-async function yoru(v){try{const c=await caches.open('hs-conf');await c.put('/hs-yoru',new Response(v?'1':'0'))}catch(e){}LS.set('yoru',v?'1':'');$('yo1').classList.toggle('on',!!v);$('yo0').classList.toggle('on',!v)}
-yoru(LS.get('yoru')==='1');$('yo0').onclick=()=>yoru(0);$('yo1').onclick=()=>yoru(1);
+async function yoru(v){try{const c=await caches.open('hs-conf');await c.put('/hs-yoru',new Response(v?'1':'0'))}catch(e){}LS.set('yoru',v?'1':'0');$('yo1').classList.toggle('on',!!v);$('yo0').classList.toggle('on',!v)}
+if(LS.get('yoru')!==null)yoru(LS.get('yoru')==='1');else{$('yo0').classList.add('on')}$('yo0').onclick=()=>yoru(0);$('yo1').onclick=()=>yoru(1);
 function sugu(n){LS.set('sugu',n);document.querySelectorAll('#oks button').forEach((b,i)=>b.classList.toggle('on',i===n))}
 sugu(+(LS.get('sugu')||0));document.querySelectorAll('#oks button').forEach((b,i)=>b.onclick=()=>sugu(i));
 async function yasu(t){try{const c=await caches.open('hs-conf');await c.put('/hs-yasumi',new Response(String(t)))}catch(e){}LS.set('yasu',t);yasuD()}
