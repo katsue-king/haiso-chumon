@@ -14,31 +14,31 @@ main{padding:12px;max-width:640px;margin:auto}body.heya>header,body:has(#org:not
 .room,.card1{display:flex;gap:12px;align-items:center;width:100%;min-height:76px;padding:12px;border:2px solid var(--sen);border-radius:14px;background:#fff;text-align:left;margin:0 0 10px;text-decoration:none;color:var(--ink)}
 .room.new{border-color:var(--ao)}.card1.aka{border-color:#d93025;background:#fff6f5}
 .ic{flex:none;width:44px;height:44px;border-radius:10px;background:#e3edf8;color:var(--ao);font-weight:900;font-size:23px;display:flex;align-items:center;justify-content:center}.ic.g{background:#e3f3e8;color:#176b35}.aka .ic{background:#d93025;color:#fff}
-.rx{flex:1;min-width:0}.rx b{font-size:calc(22px*var(--ji))}.rn{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.rn b{white-space:nowrap}.rn i{font-style:normal;white-space:nowrap;font-size:calc(17px*var(--ji));color:#33475b}
-.rx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(19px*var(--ji));color:#26384a}.room.new .rx small{font-weight:700;color:#000;-webkit-line-clamp:3}
+.rx{flex:1;min-width:0}.rx b{font-size:calc(22px*var(--ji))}.rn{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.rn b{white-space:nowrap}.rn time{margin-left:auto;font-weight:700;white-space:nowrap;font-size:calc(18px*var(--ji));color:#26384a}.rn i{font-style:normal;white-space:nowrap;font-size:calc(17px*var(--ji));color:#33475b}
+.rx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(19px*var(--ji));color:#26384a}.room.new .rx small{font-weight:700;color:#000;-webkit-line-clamp:4}
 .ry{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ry small{font-size:calc(17px*var(--ji));color:#26384a;font-weight:700;white-space:nowrap}.ya{color:var(--ao);font-weight:900;font-size:28px;flex:none}
 .badge{background:#d1131f;color:#fff;border-radius:999px;padding:1px 12px;font-size:calc(19px*var(--ji));font-weight:900}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 12px;border:2px solid var(--ao);border-radius:12px;font-weight:800;background:var(--ao);color:#fff;margin-top:10px;font-size:calc(21px*var(--ji))}
 .btn.sub{background:#fff;color:var(--ao)}.btn.usu{background:#fff;color:var(--ink);border-color:#9aa8b8}.btn.on{background:#176b35;border-color:#176b35;color:#fff}.btn.abu{background:#fff;color:#b3261e;border-color:#b3261e}.btn:disabled{background:#c5cad4;border-color:#c5cad4;color:#33475b}
 input,textarea{width:100%;font:inherit;font-size:calc(21px*var(--ji));color:var(--ink);border:2px solid #7d8ea1;border-radius:12px;padding:12px;background:#fff}input::placeholder,textarea::placeholder{color:#52647a;opacity:1}
 #q{margin:0 0 10px;min-height:56px}#state{font-weight:700}#off{background:#13212e;color:#fff;border-radius:12px;padding:12px;font-weight:700;margin-bottom:10px}
-#msgs{display:flex;flex-direction:column;gap:10px;padding:12px 0 210px}
+#msgs{display:flex;flex-direction:column;gap:10px;padding:12px 0 calc(var(--bar,210px) + 14px)}
 .m{max-width:86%;padding:10px 14px;border-radius:14px;background:#fff;border:2px solid var(--sen);align-self:flex-start}.m.me{background:#dff5e1;border-color:#a9d9b3;align-self:flex-end}.m.del .tx{color:#52647a;font-size:calc(19px*var(--ji))}.m.hit{outline:4px solid #f5b700}
 .m small{display:block;font-size:calc(17px*var(--ji));color:#26384a;margin-top:2px}.tx{white-space:pre-wrap;font-size:calc(22px*var(--ji))}.tx a{color:#0b4fb3;font-weight:800}.tx a.ln{display:inline-block;border:2px solid #0b4fb3;border-radius:12px;padding:8px 14px;margin:4px 0;text-decoration:none;background:#fff}
 .ph{display:block;max-width:100%;min-width:180px;border-radius:10px;cursor:pointer}.dare{display:block;font-size:calc(19px*var(--ji));color:var(--ao)}
 .hi{align-self:center;text-align:center;color:#26384a;font-weight:800;font-size:calc(18px*var(--ji));padding:4px 14px;border-radius:999px;background:#d9e2ec}
 .rd{white-space:nowrap;display:inline-flex;align-items:center;margin-top:6px;min-height:48px;padding:4px 14px;border:2px solid #9aa8b8;border-radius:12px;background:#fff;font-weight:800;font-size:calc(18px*var(--ji))}.rd.all{color:#176b35;border-color:#176b35}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--sen);padding:8px 10px;z-index:4}#bar>*{max-width:616px;margin-left:auto;margin-right:auto}
-#haya{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#haya button{min-height:52px;border:2px solid var(--ao);border-radius:12px;background:#fff;color:var(--ao);font-weight:800;font-size:calc(17px*min(var(--ji),1.06));padding:0;line-height:1.2;word-break:keep-all}#haya button:disabled{opacity:.5}
+#haya{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#haya button{min-height:52px;border:2px solid var(--ao);border-radius:12px;background:#fff;color:var(--ao);font-weight:800;font-size:calc(17px*min(var(--ji),1.06));padding:0;line-height:1.2;word-break:keep-all}#haya button:disabled{opacity:.5}
 #kaki{display:flex;gap:8px;align-items:flex-end}#kaku{flex:1;min-width:0}#txt{display:block;min-height:56px;resize:none}#nokori{font-size:17px;color:#b3261e;font-weight:800}
-#cam{flex:none;width:56px;height:56px;border:2px solid #7d8ea1;border-radius:12px;background:#fff;font-size:17px;font-weight:800;padding:0}#send{flex:none;min-width:84px;max-width:110px;min-height:56px;border:0;border-radius:12px;background:#176b35;color:#fff;font-weight:900;font-size:calc(20px*min(var(--ji),1.15));line-height:1.15}
+#cam{flex:none;min-width:56px;white-space:nowrap;height:56px;border:2px solid #7d8ea1;border-radius:12px;background:#fff;font-size:17px;font-weight:800;padding:0}#send{flex:none;min-width:84px;max-width:124px;min-height:56px;border:0;border-radius:12px;background:#176b35;color:#fff;font-weight:900;font-size:calc(20px*min(var(--ji),1.15));line-height:1.15}
 #talk.grp .bar1{background:#176b35}#talk.grp #kaku textarea{border-color:#176b35}
 #err{color:#b3261e;font-weight:800;font-size:calc(19px*var(--ji))}#err:empty{display:none}#ok{display:flex;align-items:center;justify-content:space-between;background:#13212e;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;margin-bottom:8px;font-weight:800}#ok button{min-height:48px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-weight:800;padding:0 16px}
-#atara{position:fixed;left:50%;transform:translateX(-50%);bottom:160px;border:0;border-radius:999px;background:var(--ao);color:#fff;font-weight:800;padding:12px 22px;z-index:4;white-space:nowrap}
+#atara{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar,210px) + 10px);border:0;border-radius:999px;background:var(--ao);color:#fff;font-weight:800;padding:12px 22px;z-index:4;white-space:nowrap}
 .over{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:9}.overin{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px;max-height:88vh;overflow:auto}.over h2{font-size:calc(22px*var(--ji));margin:12px 0 4px}.over p{margin:6px 0}
 #sheetmsg{background:#eef2f7;border-radius:12px;padding:10px 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#yesT{color:#176b35}
 .nm{font-size:calc(22px*var(--ji));font-weight:700;padding:12px 4px;border-bottom:1px solid var(--sen);display:flex;align-items:center;justify-content:space-between;gap:8px}.nm.none{color:#33475b;font-weight:500}.nm button{border:2px solid #b3261e;border-radius:10px;background:#fff;color:#b3261e;font-weight:800;min-height:48px;padding:0 14px}
-.hanasu{margin-top:34px}#jis{display:flex;gap:8px}#jis .btn{margin:0;flex:1}
+.hanasu{margin-top:34px}#jis,.jis{display:flex;gap:8px}#jis .btn,.jis .btn{margin:0;flex:1}.tojiru{position:sticky;bottom:-16px;background:#fff;padding:4px 0 16px}a.btn{text-decoration:none}
 #phimg,#mirui{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:10px}#miru{align-items:center;background:#000}#miru .overin{background:#000;border-radius:0}
 #tree{padding-bottom:220px}.dp{background:#fff;border:2px solid var(--sen);border-radius:14px;margin:10px 0;overflow:hidden}.dp .dp{margin:6px 8px 8px 16px}
 .dh{display:flex}.dh button{border:0;background:none;font-weight:800;min-height:60px;padding:8px 12px}.dh .nm1{flex:1;text-align:left;font-size:calc(21px*var(--ji))}.dh .al{background:#e3edf8;color:var(--ao);min-width:104px}.dh .al.on{background:var(--ao);color:#fff}
@@ -48,25 +48,31 @@ input,textarea{width:100%;font:inherit;font-size:calc(21px*var(--ji));color:var(
 #talk,#org{margin:-12px -12px 0}#talk>#mae,#msgs,#org>#ow{margin-left:12px;margin-right:12px}#mae{width:calc(100% - 24px)}
 /* パソコン：左に一覧、右にトーク */
 @media(min-width:1000px){main{max-width:1240px}body.heya>header{display:flex}body.heya main{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}body.heya #home{display:block!important;position:sticky;top:76px;max-height:calc(100vh - 88px);overflow:auto}body.heya #talk{margin:0}body.heya .bar1{top:64px}body.heya #bar{left:max(428px,calc(50% - 192px));right:max(12px,calc(50% - 608px))}.room.ima{background:#e3edf8}.over{align-items:center}.overin{border-radius:18px}}
-.dai #haya{grid-template-columns:1fr 1fr}.dai #haya button{font-size:calc(17px*var(--ji))}.dai #kaki{flex-wrap:wrap}.dai #kaku{order:-1;flex-basis:100%}.dai #cam{flex:1;height:auto;min-height:56px;font-size:calc(18px*var(--ji))}.dai #send{flex:2;max-width:none;font-size:calc(20px*var(--ji))}.dai #msgs{padding-bottom:330px}.dai .rd{font-size:calc(15px*var(--ji));padding:4px 10px}
+.dai #haya button{font-size:calc(17px*var(--ji))}.dai #kaki{flex-wrap:wrap}.dai #kaku{order:-1;flex-basis:100%}.dai #cam{flex:1;height:auto;min-height:56px;font-size:calc(18px*var(--ji))}.dai #send{flex:2;max-width:none;font-size:calc(20px*var(--ji))}.dai .rd{font-size:calc(15px*var(--ji));padding:4px 10px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}.tk{color:#b3261e;border-color:#b3261e}.room.mada{border-color:#d93025}.mk{color:#b3261e;font-weight:800;font-size:calc(18px*var(--ji))}.nm .te{border-color:var(--ao);color:var(--ao)}
 #yos{display:flex;gap:8px}#yos .btn{margin:0;flex:1}mark{background:#ffe08a;color:inherit}
 @media(min-width:1000px){body.heya #back{display:none}}
+.m small{font-size:calc(19px*var(--ji))}.m.iso{border-color:#d1131f}.iso #txt{border-color:#d1131f!important}
+#pin{display:flex;gap:10px;align-items:center;width:100%;position:sticky;top:64px;z-index:4;border:0;border-bottom:2px solid #e0a800;background:#fff6d6;padding:10px 14px;text-align:left;min-height:52px;font-size:calc(19px*var(--ji))}#pin b{flex:none;color:#7a4b00}#pin span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ryo{background:#176b35;color:#fff;border-radius:999px;padding:2px 12px;font-size:calc(17px*var(--ji));font-weight:800}#phT{margin-top:0}#phtx{margin-top:10px}#mleave{margin-top:26px}
+#haya button{min-height:58px;font-size:calc(19px*min(var(--ji),1.12))}.dai #haya button{font-size:calc(13.4px*var(--ji))}.dai .rn i{display:none}.over small,.card1 small{-webkit-line-clamp:4}#kikuE{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kikuE:empty{display:none}#kikuE .btn{margin:0;font-size:calc(19px*min(var(--ji),1.2))}#kiku{margin-bottom:8px}#kiku .btns .btn{flex:1;margin-top:8px}
+#toOrg{position:sticky;bottom:10px;box-shadow:0 0 0 8px #eef2f7}
+html.yami{filter:invert(.92) hue-rotate(180deg);background:#eef2f7}html.yami img{filter:invert(1) hue-rotate(180deg)}
 </style></head><body>
 <header><a class="mo back" href="../">◀ 手帳</a><h1 id="title">トーク</h1><span id="who" class="hide"></span><button class="mo" id="seto">設定</button></header>
 <main>
 <section id="home">
  <div id="off" class="hide" role="status">電波がありません。書いた文は残ります。電波のある所で、もう一度トークを開くと送ります</div>
  <div id="state" role="status"></div><button class="btn hide" id="retry">もう一度つなぐ</button>
- <a id="bell" class="card1 aka hide" href="../"><span class="ic">音</span><span class="rx"><b>音が鳴るようにする</b></span><span class="ya">›</span></a>
+ <a id="bell" class="card1 aka hide" href="../"><span class="ic">音</span><span class="rx"><b>音を出す</b><small>押して「許可」を選ぶと、ここは消えます</small></span><span class="ya">›</span></a>
  <input id="q" type="search" placeholder="言葉・名前・日付（12/3）" aria-label="言葉や名前でさがす" autocomplete="off">
  <div id="rooms"></div><div id="hits" class="hide"></div>
  <button class="btn" id="toOrg">相手を選んで話す</button>
 </section>
 <section id="talk" class="hide"><div class="bar1"><button class="mo" id="back">◀ 戻る</button><span class="nam"><b id="hn"></b><small id="hy"></small></span><a class="mo hide" id="tel">電話</a><button class="mo" id="mem"></button></div>
- <button class="btn sub hide" id="mae">前のトークを見る</button><div id="msgs"></div><button id="atara" class="hide">新しい文があります ▼</button>
+ <button id="pin" class="hide"><b>大事</b><span id="pinT"></span></button><button class="btn sub hide" id="mae">前のトークを見る</button><div id="msgs"></div><button id="atara" class="hide">新しい文があります ▼</button>
  <div id="bar"><div id="err" role="alert"></div><div id="ok" class="hide" role="status"><span>送りました</span><button id="okx">取り消す</button></div>
-  <div id="kiku" class="hide"><b id="kikuT"></b><div class="btns"><button class="btn on" id="kikuOk">送る</button><button class="btn usu" id="kikuNo">やめる</button></div></div><div id="haya"><button data-t="了解しました">了解</button><button data-t="遅れます">遅れます</button><button data-t="着きました">着いた</button><button data-t="電話をください">電話<wbr>ください</button></div>
+  <div id="kiku" class="hide"><b id="kikuT"></b><div id="kikuE"></div><div class="btns"><button class="btn on" id="kikuOk">送る</button><button class="btn usu" id="kikuNo">やめる</button></div></div><div id="haya"><button data-t="了解しました" data-h="りょうかい">了解</button><button data-t="できません" data-h="できない">できません</button><button data-k="okure" data-h="おくれる">遅れます</button><button data-t="着きました" data-h="ついた">着いた</button><button data-t="あとで返事します" data-h="あとで">あとで返す</button><button data-k="hoka" data-h="ほか ▸">ほか ▸</button></div>
   <div id="kaki"><button id="cam" aria-label="写真を送る">写真</button><input id="file" type="file" accept="image/*" class="hide"><div id="kaku"><textarea id="txt" placeholder="ここに書く" aria-label="書く所" maxlength="2000" rows="1"></textarea><span id="nokori"></span></div><button id="send">送る</button></div></div></section>
 <section id="org" class="hide"><div class="bar1"><button class="mo" id="orgback">◀ 戻る</button><span class="nam"><b>だれと話す</b></span></div><div id="ow">
  <input id="orgq" aria-label="名前でさがす" placeholder="名前でさがす（ひらがなでも）" autocomplete="off" style="margin-top:12px"><div id="tree"></div></div>
@@ -74,13 +80,17 @@ input,textarea{width:100%;font:inherit;font-size:calc(21px*var(--ji));color:var(
 <div id="msheet" class="over hide" role="dialog" aria-label="入っている人"><div class="overin"><h2 id="mT"></h2><div id="mL"></div>
  <button class="btn sub" id="madd">人を足す</button><button class="btn" id="mx">閉じる</button><button class="btn abu hanasu" id="mhazu">人を外す</button><button class="btn abu" id="mleave">このグループを抜ける</button></div></div>
 <div id="sheet" class="over hide" role="dialog" aria-label="だれが読んだか"><div class="overin"><div id="sheetmsg"></div>
- <h2 id="yesT"></h2><div id="yesL"></div><h2 id="noT"></h2><div id="noL"></div><button class="btn" id="sheetx">閉じる</button><button class="btn abu hanasu" id="kesu">この文を取り消す</button></div></div>
-<div id="phbox" class="over hide" role="dialog" aria-label="写真を送る"><div class="overin"><img id="phimg" alt="送る写真"><button class="btn on" id="phok">この写真を送る</button><button class="btn usu" id="phno">やめる</button></div></div>
+ <h2 id="noT"></h2><div id="noL"></div><button class="btn on hide" id="mou">まだの人だけ もう一度鳴らす</button><h2 id="yesT"></h2><div id="yesL"></div><button class="btn sub" id="tome">この文を上に留める</button><button class="btn" id="sheetx">閉じる</button><button class="btn abu hanasu" id="kesu">この文を取り消す</button></div></div>
+<div id="phbox" class="over hide" role="dialog" aria-label="写真を送る"><div class="overin"><h2 id="phT"></h2><img id="phimg" alt="送る写真"><input id="phtx" maxlength="200" placeholder="ひとこと（無くてもよい）" aria-label="写真に付けるひとこと"><button class="btn on" id="phok">この写真を送る</button><button class="btn usu" id="phno">やめる</button></div></div>
 <div id="miru" class="over hide" role="dialog" aria-label="写真"><div class="overin"><img id="mirui" alt="写真"><button class="btn" id="mirux">閉じる</button></div></div>
 <div id="setsu" class="over hide" role="dialog" aria-label="設定"><div class="overin"><h2>字の大きさ</h2><div id="jis"><button class="btn sub">ふつう</button><button class="btn sub">大きい</button><button class="btn sub">とても大きい</button></div>
  <h2>夜の音（22時から朝5時）</h2><div id="yos"><button class="btn sub" id="yo0">鳴らす</button><button class="btn sub" id="yo1">鳴らさない</button></div>
- <h2>だれが見られるか</h2><p>トークは、そこに入っている人だけが読めます。</p><p>「読んだ人」の名前が画面に出るのは、文を送った人だけです。場所や、読んだ時刻は出ません。</p>
- <h2>スマホを落としたら</h2><p>すぐエリア長に言ってください。会社がそのスマホだけを止めます。止めたあとは、読めず、送れません。</p><button class="btn" id="setx">閉じる</button></div></div>
+ <h2>画面</h2><div id="yas" class="jis"><button class="btn sub">ふつう</button><button class="btn sub">暗い</button></div>
+ <h2>ことば</h2><div id="kos" class="jis"><button class="btn sub">ふつう</button><button class="btn sub">ひらがな</button></div>
+ <h2>音をためす</h2><a class="btn sub" href="../">自分のスマホを鳴らす</a>
+ <h2>だれが見られるか</h2><p>トークは、入っている人だけが読めます。会社の管理をする人は、必要なときに中身を確かめられます。</p><p>「読んだ人」の名前が出るのは、文を送った人だけです。場所や、読んだ時刻は出ません。</p><p>送った文は、取り消すまで残ります。</p>
+ <h2>スマホを替えたら</h2><p>エリア長に言って、新しいスマホに手帳を入れてもらいます。前の文は、そのまま出ます。</p>
+ <h2>スマホを落としたら</h2><p>すぐエリア長に言ってください。会社がそのスマホだけを止めます。ふだんから、スマホに画面のロックをかけてください。</p><div class="tojiru"><button class="btn" id="setx">閉じる</button></div></div></div>
 </main>
 <script src="firebase-config.js"></script>
 <script src="app.js"></script>
