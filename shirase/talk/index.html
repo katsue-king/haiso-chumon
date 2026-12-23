@@ -58,10 +58,10 @@ input,textarea{width:100%;font:inherit;font-size:calc(21px*var(--ji));color:var(
 #haya button{min-height:58px;font-size:calc(19px*min(var(--ji),1.12))}.dai #haya button{font-size:calc(13.4px*var(--ji))}.dai .rn i{display:none}.over small,.card1 small{-webkit-line-clamp:4}#kikuE{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kikuE:empty{display:none}#kikuE .btn{margin:0;font-size:calc(19px*min(var(--ji),1.2))}#kiku{margin-bottom:8px}#kiku .btns .btn{flex:1;margin-top:8px}
 #toOrg{position:sticky;bottom:10px;box-shadow:0 0 0 8px #eef2f7}
 html.yami{filter:invert(.92) hue-rotate(180deg);background:#eef2f7}html.yami img{filter:invert(1) hue-rotate(180deg)}
-.kiite #haya,.kiite #kaki,#bar:has(#txt:focus) #haya{display:none}
-.dai #haya{grid-template-columns:1fr 1fr}.dai #haya button{font-size:calc(17px*var(--ji));min-height:54px}.dai #kaku{order:0;flex:1 1 0}.dai #cam{flex:0 0 auto;padding:0 10px}.dai #send{flex-basis:100%}.dai #bar:not(:has(#txt:focus)):has(#txt:placeholder-shown) #send{display:none}
+#ok button{white-space:nowrap;flex:none}.kiite #ok,.kiite #err,.kiite #haya,.kiite #kaki,#bar:has(#txt:focus) #haya{display:none}
+.dai #haya{grid-template-columns:1fr 1fr}.dai #haya button{font-size:calc(17px*var(--ji));min-height:54px}.dai #kaku{order:0;flex:1 1 0}.dai #cam{flex:0 0 auto;padding:0 10px}.dai #send{flex:0 0 auto;min-width:96px;max-width:118px;font-size:22px}.dai .card1 small{display:none}.dai #cam{font-size:20px}
 #sagasu{display:flex;gap:8px;margin-bottom:10px}#sagasu #q{margin:0;flex:1;min-width:0}#sagasu #toOrg{position:static;box-shadow:none;margin:0;width:auto;flex:none;min-height:56px;font-size:calc(19px*min(var(--ji),1.2))}#qd{margin-bottom:10px;min-height:52px}#home:not(:has(#sagasu:focus-within,#qdl:focus-within)) #qdl:not(.on){display:none}#qdl{font-weight:800;display:block}
-#err{color:var(--ink)}.ryo.dame{background:#b3261e}.ryo.oku{background:#8a5300}
+#err{color:var(--ink)}.nasi{color:#52647a;font-size:calc(17px*var(--ji));font-weight:700}.ryo.dame{background:#b3261e}.ryo.oku{background:#8a5300}
 @media(min-width:1000px){body.heya #home{padding-bottom:12px}}
 </style></head><body>
 <header><a class="mo back" href="../">◀ 手帳</a><h1><span id="title">トーク</span><small id="who"></small></h1><button class="mo" id="seto">設定</button></header>
@@ -70,7 +70,7 @@ html.yami{filter:invert(.92) hue-rotate(180deg);background:#eef2f7}html.yami img
  <div id="off" class="hide" role="status">電波がありません。書いた文は残ります。電波のある所で、もう一度トークを開くと送ります</div>
  <div id="state" role="status"></div><button class="btn hide" id="retry">もう一度つなぐ</button>
  <a id="bell" class="card1 aka hide" href="../"><span class="ic">音</span><span class="rx"><b>音を出す</b><small>押して「許可」を選ぶと、ここは消えます</small></span><span class="ya">›</span></a>
- <div id="sagasu"><input id="q" type="search" placeholder="さがす" aria-label="言葉や名前でさがす" autocomplete="off"><button class="btn" id="toOrg">相手を選ぶ</button></div><label id="qdl">日付でさがす<input id="qd" type="date"></label>
+ <div id="sagasu"><input id="q" type="search" placeholder="さがす" aria-label="言葉や名前でさがす" autocomplete="off"><button class="btn" id="toOrg">相手を選ぶ</button></div><div id="qdl"><div class="btns" id="qb"><button class="rd" type="button">きのう</button><button class="rd" type="button">今月</button><button class="rd" type="button">先月</button></div><label>日付でさがす<input id="qd" type="date"></label></div>
  <div id="rooms"></div><div id="hits" class="hide"></div>
 </section>
 <section id="talk" class="hide"><div class="bar1"><button class="mo" id="back">◀ 戻る</button><span class="nam"><b id="hn"></b><small id="hy"></small></span><a class="mo hide" id="tel">電話</a><button class="mo" id="mem"></button></div>
@@ -96,6 +96,7 @@ html.yami{filter:invert(.92) hue-rotate(180deg);background:#eef2f7}html.yami img
  <h2>ことば</h2><div id="kos" class="jis"><button class="btn sub">ふつう</button><button class="btn sub">ひらがな</button></div>
  <h2>音をためす</h2><a class="btn sub" href="../">自分のスマホを鳴らす</a>
  <h2>だれが見られるか</h2><p>トークは、入っている人だけが読めます。会社の管理をする人は、必要なときに中身を確かめられます。</p><p>「読んだ人」の名前が出るのは、文を送った人だけです。場所や、読んだ時刻は出ません。</p><p>送った文は、取り消すまで残ります。</p>
+ <h2>電波が無い所</h2><p>前に開いたトークは読めます。書いた文と写真は残り、電波が戻ると自動で送ります。</p>
  <h2>会社を辞めた人</h2><p>会社が名簿から外すと、その人のスマホでは読めなくなります。</p>
  <h2>スマホを替えたら</h2><p>エリア長に言って、新しいスマホに手帳を入れてもらいます。前の文は、そのまま出ます。</p>
  <h2>スマホを落としたら</h2><p>すぐエリア長に言ってください。会社がそのスマホだけを止めます。ふだんから、スマホに画面のロックをかけてください。</p><div class="tojiru"><button class="btn" id="setx">閉じる</button></div></div></div>
