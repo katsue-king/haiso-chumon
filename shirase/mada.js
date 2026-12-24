@@ -74,6 +74,9 @@
     }).catch(function () { return 0; }).then(function (n) { naoshiteiru = null; return n; });
   }
   if (!SW) W.addEventListener('load', function () { setTimeout(naosu, 4000); });
+  /* 2026-12-24 18:45 勝江さん「アイコンに2ってついてるけど見たら消えたり減ったりするんじゃないの？」：登録した時の試しの1通は、手帳を開いたら閉じる（中身が無いのに赤い数に入っていた） */
+  function tameshiShimau() { return reg().then(function (r) { return r ? r.getNotifications({ tag: 'hs-tameshi' }) : []; }).then(function (N) { N.forEach(function (n) { n.close(); }); return N.length; }).catch(function () { return 0; }); }
+  if (!SW) { W.addEventListener('load', function () { setTimeout(tameshiShimau, 1500); }); W.document.addEventListener('visibilitychange', function () { if (!W.document.hidden) tameshiShimau(); }); }
   W.HS = { naosu: naosu, yomu: function () { return yomu().then(function (o) { return o ? o.m : []; }); }, tasu: tasu, mita: mita, soroeru: soroeru, hirou: hirou, dasu: dasu, heya: heya, kazu: kazu, id: id, TAMESHI: TAMESHI, KARA: KARA };
   /* トークの画面から：その部屋の文を、つながった状態で本当に見た時だけ呼ぶ */
   W.hsYomu = function (r) { return mita(function (z) { return heya(z.url) === r; }); };
