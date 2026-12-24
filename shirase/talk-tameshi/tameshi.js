@@ -6,7 +6,7 @@ if(q('t')==='1')s('tt_ire','1');if(g('tt_ire')!=='1'){location.replace('../talk/
 self.MAZE=1;
 // 事務所手帳から開いた時（2026-12-24）：事務所用の見え方にする。「手帳」で、この画面を閉じて事務所手帳へ戻る
 if(H.get('k')&&q('m')!=='jimu'&&g('tt_modoru')==='jimu')s('tt_modoru','');if(q('m')==='jimu'){s('tt_modoru','jimu');s('tt_hajime','1')}
-if(g('tt_modoru')==='jimu'){self.JIMU=1;document.title='かりん';document.documentElement.classList.add('jimu');document.getElementById('tame').style.display='none';const l=document.createElement('link');l.rel='stylesheet';l.href='jimu.css';document.head.append(l);
+if(g('tt_modoru')==='jimu'){self.JIMU=1;document.title='kaline';document.documentElement.classList.add('jimu');document.getElementById('tame').style.display='none';const l=document.createElement('link');l.rel='stylesheet';l.href='jimu.css';document.head.append(l);
   if(H.get('p')&&H.get('p')!==g('tt_p')){['home','kaki','ato','ring','nas'].forEach(k=>{try{localStorage.removeItem('tt_'+k)}catch(e){}});try{caches.delete('tt-ura')}catch(e){}}
   addEventListener('DOMContentLoaded',()=>document.querySelector('a.back').addEventListener('click',e=>{const u=e.currentTarget.href;e.preventDefault();window.close();setTimeout(()=>{location.href=u},400)}))}
 // だれか：今のトークに入っている印を写すだけ（聞かない・打たない）

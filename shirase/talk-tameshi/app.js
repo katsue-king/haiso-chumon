@@ -17,7 +17,7 @@ let ROOMS={},MSGS=[],sheetId=null; // ROOMS：部屋ごとの入っている人�
 const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
 let hajime=0;function go0(){if(hajime)return;hajime=1;$('retry').classList.add('hide');start().catch(()=>{hajime=0;if(!db){$('state').textContent='つながりません。電波のある所で「もう一度つなぐ」を押してください';$('retry').classList.remove('hide')}else no()})}
 if(P&&K)go0();
-else $('state').textContent=self.JIMU?'事務所手帳の「かりん」から開いてください':'配送手帳の「トーク」のボタンから開いてください';
+else $('state').textContent=self.JIMU?'事務所手帳の「kaline」から開いてください':'配送手帳の「kaline」のボタンから開いてください';
 async function start(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   await js(B+'app-compat.js');await Promise.all([js(B+'auth-compat.js'),js(B+'firestore-compat.js')]);
@@ -79,7 +79,7 @@ function drawRooms(){const T=$('rooms');T.textContent='';const kaku=LS.get('kaku
     const rt=el('span','rt');rt.append(el('time','',l.m?tlabel(t):''));if(l.n)rt.append(el('span','badge',l.n>=30?'30+':l.n));na.append(rt);b.append(shirushi(r),x,el('span','ya','›'));b.onclick=()=>openRoom(id);T.append(b)});
   if(!a.length)T.append(el('div','nm none',KANA?'したの「あいてを えらぶ」から はじめます':'下の「相手を選ぶ」から始めます'))}
 function bell(){const x='Notification'in window&&Notification.permission==='granted';$('bell').classList.toggle('hide',x);$('naru').textContent=x?(KANA?'この すまほは おとが なります':'このスマホは、音が鳴ります'):(KANA?'この すまほは まだ なりません':'このスマホは、まだ鳴りません');$('naru').className='naru'+(x?'':' aka')}
-function no(){$('state').textContent=self.JIMU?'開けませんでした。事務所手帳の「かりん」から開き直してください':'開けませんでした。配送手帳の「トーク」のボタンから開き直してください'}
+function no(){$('state').textContent=self.JIMU?'開けませんでした。事務所手帳の「kaline」から開き直してください':'開けませんでした。配送手帳の「kaline」のボタンから開き直してください'}
 $('retry').onclick=()=>{if(db)location.reload();else go0()};
 function denpa(){$('off').classList.toggle('hide',navigator.onLine);if(db)drawRooms()}addEventListener('online',()=>{denpa();if(P&&K&&!hajime)go0()});addEventListener('offline',denpa);denpa();
 let pend=null; // 知らせから開いたとき、部屋の一覧が届くまで待つ
@@ -162,7 +162,7 @@ $('mou').onclick=async()=>{const b=$('mou'),r=room,id=sheetId;b.disabled=true;b.
 $('tome').onclick=async()=>{if(YNG){$('tome').textContent='留めるのは、まだ準備中です';return}const x=MSGS.find(v=>v.id===sheetId);if(!x)return;const r=ROOMS[room]||{},hazu=r.pin&&r.pin.m===x.id;try{await db.doc('rooms/'+room).update({pin:hazu?{m:'',t:''}:{m:x.id,t:mijika(x.m.text).slice(0,80)}});modoru()}catch(e){$('tome').textContent='できませんでした。電波のある所でもう一度'}};
 function pinD(){const p=(ROOMS[room]||{}).pin,u=MSGS.filter(x=>/^【急ぎ】/.test(x.m.text||'')&&!x.m.del&&Date.now()-tms(x.m.at)<864e5).pop(),q=p&&p.m?p:u&&{m:u.id,t:mijika(u.m.text.slice(4)),i:1};$('pin').classList.toggle('hide',!q);if(!q)return;$('pin').classList.toggle('aka',!!q.i);$('pinK').textContent=q.i?(KANA?'いそぎ':'急ぎ'):KANA?'だいじ':'大事';$('pinT').textContent=q.t;$('pin').onclick=()=>{const e=document.getElementById('m_'+q.m);if(e)e.scrollIntoView({block:'center'});else{TOBU=q.m;KAZU+=400;if(MIRU)MIRU()}}}
 $('sheetx').onclick=modoru;$('back').onclick=modoru;
-const heyaDeru=()=>{matX();KAERI=null;$('bar').classList.remove('yomi');document.body.classList.remove('heya');okutta('');if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='トーク';scrollTo(0,0)};
+const heyaDeru=()=>{matX();KAERI=null;$('bar').classList.remove('yomi');document.body.classList.remove('heya');okutta('');if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='kaline';scrollTo(0,0)};
 const ATO={all(){try{return JSON.parse(LS.get('ato')||'{}')}catch(e){return{}}},set(r,v){const x=this.all();if(v)x[r]=1;else delete x[r];LS.set('ato',JSON.stringify(x))}};
 const URA=async f=>{const c=await caches.open('tt-ura'),x=await c.match('/tt-ura');const l=f(x?await x.json():[]);await c.put('/tt-ura',new Response(JSON.stringify(l)))};
 function uraoku(r,m,o,ph){if(self.JIMU)return;try{const u=firebase.auth().currentUser;URA(l=>[...l,{r,m,th:ph?ph.th:'',img:ph?ph.img:'',text:o.text,from:o.from,fromName:o.fromName,rt:u&&u.refreshToken||'',key:self.FIREBASE_CONFIG.apiKey,pj:self.FIREBASE_CONFIG.projectId,nu:self.NOTIFY_URL||'',re:o.re||'',shi:(ROOMS[r]||{}).kind==='g'&&SHIZUKA.test(o.text)}]).then(()=>navigator.serviceWorker.ready).then(s=>s.sync&&s.sync.register('tk-mada')).catch(()=>{})}catch(e){}}
@@ -213,7 +213,7 @@ addEventListener('online',ringNow);
 let KUMI=0,ORG={depts:[],people:[]},NAME={},PICK=new Set(),DEPT=null,OPEN=new Set(),ADD=null,wait=0,mk=0;
 const nameOf=p=>p===P?(KANA?'じぶん':'自分'):KANA&&yomiP(p)||NAME[p]||'名前なし',GK={'エリア長':'えりあちょう','配送 全員':'はいそう ぜんいん','本社':'ほんしゃ','滝野':'たきの','三田':'さんだ','姫路':'ひめじ'};
 function roomName(r){if(!r)return'トーク';if(r.kind==='d')return nameOf((r.members||[]).find(p=>p!==P));return KANA&&GK[r.name]||r.name||'トーク'}
-function head(){const r=ROOMS[room];$('title').textContent=matchMedia('(min-width:1000px)').matches?'トーク':roomName(r);$('hn').textContent=roomName(r);$('hy').textContent=r&&r.kind==='d'&&!KANA?yomiP((r.members||[]).find(p=>p!==P)):'';$('talk').classList.toggle('grp',!!r&&r.kind==='g');$('send').textContent=r&&r.kind==='g'?(r.members.length-1)+(KANA?'にんへ おくる':'人へ送る'):(KANA?'おくる':'送る');$('mem').innerHTML=GUMI.replace('28','24').replace('28','24');$('mem').append(((r&&r.members)||[]).length+NIN());$('mem').setAttribute('aria-label','入っている人を見る');pinD();$('mem').classList.toggle('hide',!r||r.kind==='d')}
+function head(){const r=ROOMS[room];$('title').textContent=matchMedia('(min-width:1000px)').matches?'kaline':roomName(r);$('hn').textContent=roomName(r);$('hy').textContent=r&&r.kind==='d'&&!KANA?yomiP((r.members||[]).find(p=>p!==P)):'';$('talk').classList.toggle('grp',!!r&&r.kind==='g');$('send').textContent=r&&r.kind==='g'?(r.members.length-1)+(KANA?'にんへ おくる':'人へ送る'):(KANA?'おくる':'送る');$('mem').innerHTML=GUMI.replace('28','24').replace('28','24');$('mem').append(((r&&r.members)||[]).length+NIN());$('mem').setAttribute('aria-label','入っている人を見る');pinD();$('mem').classList.toggle('hide',!r||r.kind==='d')}
 const dl=x=>[].concat(x.d||[]);
 const under=id=>{const ids=[id];for(let i=0;i<ids.length;i++)ORG.depts.filter(d=>d.up===ids[i]&&!ids.includes(d.id)).forEach(d=>ids.push(d.id));return [...new Set(ORG.people.filter(x=>dl(x).some(i=>ids.includes(i))).map(x=>x.p))]};
 const canPick=p=>p!==P&&!(ADD&&ROOMS[ADD]&&ROOMS[ADD].members.includes(p));
@@ -237,7 +237,7 @@ function drawOrg(){const q=$('orgq').value.replace(/\s/g,''),T=$('tree');T.textC
   $('gname').classList.toggle('hide',!mk);const g=$('orggo');g.disabled=!n||(!ADD&&n<2);g.textContent=ADD?(KANA?'たす':n?n+'人を足す':'足す'):n<2?(KANA?'2にんから つくれます':'2人から作れます'):KANA?'つくる':mk?'この名前で作る':(n+1)+'人のグループを作る'}
 KUMIB.onclick=()=>{KUMI=KUMI?0:1;PICK=new Set();DEPT=null;mk=0;drawOrg()};
 $('toOrg').onclick=()=>openOrg();$('orgq').oninput=drawOrg;
-$('orgback').onclick=modoru;const orgTojiru=()=>{$('org').classList.add('hide');if(ADD)openRoom(ADD);else{$('home').classList.remove('hide');$('title').textContent='トーク'}};
+$('orgback').onclick=modoru;const orgTojiru=()=>{$('org').classList.add('hide');if(ADD)openRoom(ADD);else{$('home').classList.remove('hide');$('title').textContent='kaline'}};
 let busy=0;$('orggo').onclick=()=>hajimeru();async function hajimeru(){const a=[...PICK];if(!a.length||busy)return;
   if(!ADD&&a.length>1&&!mk){mk=1;const d=ORG.depts.find(x=>x.id===DEPT);$('gn').value=d?d.name:a.slice(0,3).map(nameOf).join('、')+(a.length>3?'ほか':'');drawOrg();return}
   busy=1;try{

@@ -97,7 +97,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(t==='bu
 /* 何の・だれから。k は手帳のボタンに当てる印 */
 function nani(z){var u=z.url,t=z.title,b=z.body.replace(/\s*\n\s*/g,'　'),m,r=HS.heya(u);
  if(z.kara)return{k:'',s:'新しい知らせ',d:'中身を読みこめませんでした',b:'電波のある所で押してください'};
- if(r)return{k:'talk',s:'トーク',d:/^d_/.test(r)&&!/[、。]/.test(t)?t+'さん':t,b:b};
+ if(r)return{k:'talk',s:'kaline',d:/^d_/.test(r)&&!/[、。]/.test(t)?t+'さん':t,b:b};
  if(/[?&]page=okuru/.test(u)||/からお知らせ$/.test(t))return{k:'okuru',s:'お知らせ',d:t.replace(/からお知らせ$/,''),b:b};
  if(/[?&]page=kiku/.test(u))return{k:'kiku',s:'聞きたいこと',d:t,b:b};
  if(/[?&]page=seibi/.test(u))return{k:'seibi',s:'車の整備',d:t==='車の整備'?b:t,b:t==='車の整備'?'':b};

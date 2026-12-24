@@ -22,7 +22,7 @@ let db=null,me=null,room=null,unsub=null;
 let ROOMS={},MSGS=[],sheetId=null; // ROOMS：部屋ごとの入っている人（members）と名前（names）。だれが読んだかを名前で出すため
 const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
 if(P&&K)start().catch(()=>{$('state').textContent='つながりません。電波のある所で開き直してください'});
-else $('state').textContent='配送手帳の「トーク」のボタンから開いてください';
+else $('state').textContent='配送手帳の「kaline」のボタンから開いてください';
 async function start(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   await js(B+'app-compat.js');await Promise.all([js(B+'auth-compat.js'),js(B+'firestore-compat.js')]);
@@ -57,7 +57,7 @@ function drawRooms(){const T=$('rooms');T.textContent='';
   if(!a.length)T.append(el('div','nm none','まだトークがありません'))}
 // このスマホに知らせが出る形になっていないときだけ教える
 function bell(){const x='Notification'in window&&Notification.permission==='granted';$('bell').classList.toggle('hide',x)}
-function no(){$('state').textContent='開けませんでした。配送手帳の「トーク」のボタンから開き直してください'}
+function no(){$('state').textContent='開けませんでした。配送手帳の「kaline」のボタンから開き直してください'}
 let pend=null; // 知らせから開いたとき、部屋の一覧が届くまで待つ
 function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;room=id;MSGS=[];HSOK=0;$('msgs').textContent='';closeSheet();$('home').classList.add('hide');$('talk').classList.remove('hide');$('org').classList.add('hide');head();
   if(unsub)unsub();
@@ -88,7 +88,7 @@ function fillSheet(){const x=MSGS.find(v=>v.id===sheetId);if(!x)return closeShee
   const put=(id,a,none)=>{$(id).textContent='';(a.length?a:[{name:none,none:1}]).forEach(v=>{const d=document.createElement('div');d.className='nm'+(v.none?' none':'');d.textContent=v.name;$(id).appendChild(d)})};
   $('noT').textContent='まだの人 '+c.no.length+'人';$('yesT').textContent='読んだ人 '+c.yes.length+'人';put('noL',c.no,'いません');put('yesL',c.yes,'まだいません')}
 $('sheetx').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
-$('back').onclick=()=>{if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='トーク';history.replaceState(null,'',location.pathname)};
+$('back').onclick=()=>{if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='kaline';history.replaceState(null,'',location.pathname)};
 $('send').onclick=async()=>{const t=$('txt').value.trim();if(!t||!room||!me)return;$('txt').value='';const r=room;
   const ref=db.collection('rooms/'+r+'/messages').doc();RQ.set([...RQ.get(),{r,m:ref.id,t:Date.now()}]);try{await ref.set({text:t.slice(0,2000),from:P,fromName:me.name,at:firebase.firestore.FieldValue.serverTimestamp(),readBy:[P]})}catch(e){RQ.set(RQ.get().filter(y=>y.m!==ref.id));$('txt').value=t;$('err').textContent='送れませんでした。もう一度「送る」を押してください';return}
   $('err').textContent='';
@@ -128,7 +128,7 @@ function drawOrg(){const q=$('orgq').value.replace(/\s/g,''),T=$('tree');T.textC
   const n=PICK.size;$('picked').textContent=n?'選んだ人 '+n+'人：'+[...PICK].map(nameOf).join('、'):'話したい人を選んでください';
   $('gname').classList.toggle('hide',!mk);const g=$('orggo');g.disabled=!n;g.textContent=!n?'トークを始める':ADD?n+'人を足す':n===1?nameOf([...PICK][0])+'さんとトーク':mk?'この名前で作る':n+'人のグループを作る'}
 $('toOrg').onclick=()=>openOrg();$('orgq').oninput=drawOrg;
-$('orgback').onclick=()=>{$('org').classList.add('hide');if(ADD)openRoom(ADD);else{$('home').classList.remove('hide');$('title').textContent='トーク'}};
+$('orgback').onclick=()=>{$('org').classList.add('hide');if(ADD)openRoom(ADD);else{$('home').classList.remove('hide');$('title').textContent='kaline'}};
 let busy=0;$('orggo').onclick=async()=>{const a=[...PICK];if(!a.length||busy)return;
   if(!ADD&&a.length>1&&!mk){mk=1;const d=ORG.depts.find(x=>x.id===DEPT);$('gn').value=d?d.name:a.slice(0,3).map(nameOf).join('、')+(a.length>3?'ほか':'');drawOrg();return}
   busy=1;try{
