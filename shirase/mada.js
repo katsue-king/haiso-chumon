@@ -55,7 +55,26 @@
         .then(function () { return shimau ? null : reg(); }).then(function (r) { return r && yomu().then(function (o) { N.forEach(function (n) { n.close(); }); var z = o.m[o.m.length - 1]; if (z) return dasu(r, z, o.m.length - 1, { shizuka: 1 }); }); });
     }).catch(function () {});
   }
-  W.HS = { yomu: function () { return yomu().then(function (o) { return o ? o.m : []; }); }, tasu: tasu, mita: mita, soroeru: soroeru, hirou: hirou, dasu: dasu, heya: heya, kazu: kazu, id: id, TAMESHI: TAMESHI, KARA: KARA };
+  /* 知らせの登録が切れていたら、自分で入れ直す（2026-12-24 勝江さんのスマホの登録が表から消えていて、だれも気づかず、知らせが1通も届かなくなっていた）
+     直すのは、前にこの人の名前で登録できたスマホだけ（hs_reg）。ほかの人のリンクを開いただけのスマホは、今までどおりボタンを押してもらう。
+     返す物：1＝入れ直した、0＝そのままでよい */
+  var API = 'https://script.google.com/macros/s/AKfycbxhmF1yyM1WHMoPxTpy0WwhAjRyihEg6ayEUox88uUahafqHRHBz99_Q8pPKOdjYmiD/exec', VAPID = 'BJS662fRZ3US85fgWG1jukqRSNWi_Fk3w-YmutVHOh8swlYv2aQuHFHzCMHRrkZIWg95YW_PsY2AwmjrfTVpUvs', naoshiteiru = null;
+  function g(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function s(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function api(fn, args) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: fn, args: args }) }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error); return j.result; }); }
+  function kagi() { var x = VAPID.replace(/-/g, '+').replace(/_/g, '/'); x += '===='.slice(x.length % 4 || 4); var r = atob(x), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function naosu() {
+    var N = g('hs_n'), T = g('hs_t'); if (naoshiteiru) return naoshiteiru;
+    if (!N || !T || g('hs_reg') !== N || !W.Notification || Notification.permission !== 'granted') return Promise.resolve(0);
+    return naoshiteiru = reg().then(function (r) { if (!r || !r.pushManager) return 0;
+      var ireru = function () { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kagi() }).then(function (x) { return api('pushSubHaisou', [N, T, JSON.parse(JSON.stringify(x)), navigator.userAgent]); }).then(function () { s('hs_regT', String(Date.now())); return 1; }); };
+      return r.pushManager.getSubscription().then(function (x) { if (!x) return ireru();
+        if (Date.now() - Number(g('hs_regT')) < 3 * 36e5) return 0; // 確かめは3時間に1回
+        return api('pushNext', [x.endpoint]).then(function (m) { if (m) { s('hs_regT', String(Date.now())); return 0; } return x.unsubscribe().then(ireru); }); }); // 表に無い＝宛先が死んで消された。同じ宛先を戻しても届かないので、新しく取り直す
+    }).catch(function () { return 0; }).then(function (n) { naoshiteiru = null; return n; });
+  }
+  if (!SW) W.addEventListener('load', function () { setTimeout(naosu, 4000); });
+  W.HS = { naosu: naosu, yomu: function () { return yomu().then(function (o) { return o ? o.m : []; }); }, tasu: tasu, mita: mita, soroeru: soroeru, hirou: hirou, dasu: dasu, heya: heya, kazu: kazu, id: id, TAMESHI: TAMESHI, KARA: KARA };
   /* トークの画面から：その部屋の文を、つながった状態で本当に見た時だけ呼ぶ */
   W.hsYomu = function (r) { return mita(function (z) { return heya(z.url) === r; }); };
 })(self);

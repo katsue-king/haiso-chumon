@@ -55,14 +55,14 @@ function techou(){var U=g('hs_u');if(!U)return;var P=g('hs_p');var f=document.ge
 function show(){b.textContent=on?'知らせはオン（押すと試しに鳴らす）':'このスマホに知らせを出す';b.className=on?'on':''}
 if(!N){b.disabled=true}
 if(!('serviceWorker' in navigator)||!('PushManager' in window)){say('このスマホでは使えません。エリア長に言ってください');b.disabled=true}
-else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';s('hs_on',on?'1':'');show();if(on)techou();else{var f=document.getElementById('tf');if(f){f.remove();if(window.hsTakasa)hsTakasa()}}});
+else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';if(on&&!g('hs_reg')&&!q.get('n'))s('hs_reg',N);/* 今もう入っているスマホ */if(!on&&N&&g('hs_reg')===N&&Notification.permission==='granted'){/* 登録だけ切れていた：手帳はそのまま出し、裏で入れ直す */on=true;setTimeout(function(){if(window.HS)HS.naosu()},500)}s('hs_on',on?'1':'');show();if(on)techou();else{var f=document.getElementById('tf');if(f){f.remove();if(window.hsTakasa)hsTakasa()}}});
 /* 2026-12-24 前に登録できているスマホは、確かめを待たずに手帳を読み始める（だめだった時は、上で登録の画面に戻る） */
 if(g('hs_on')==='1'&&window.Notification&&Notification.permission==='granted')techou();
 b.onclick=function(){
   if(!N||!reg)return;
   if(on){say('鳴らしています…');api('pushTestHaisou',[N,T]).then(function(){say('送りました。鳴れば大丈夫です')}).catch(function(e){if(!/登録/.test(e.message)){say(e.message);return}
     /* 2026-12-16 スマホには残っているが表から消えているとき：自分で登録し直して鳴らす（ボタンを何度も押させない） */
-    return reg.pushManager.getSubscription().then(function(x){if(!x)throw new Error('もう一度ボタンを押してください');return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent])}).then(function(){return api('pushTestHaisou',[N,T])}).then(function(){say('登録し直しました。鳴れば大丈夫です')}).catch(function(e2){say(e2.message)})});return}
+    return reg.pushManager.getSubscription().then(function(x){if(!x)throw new Error('もう一度ボタンを押してください');return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent])}).then(function(){return api('pushTestHaisou',[N,T])}).then(function(){s('hs_reg',N);say('登録し直しました。鳴れば大丈夫です')}).catch(function(e2){say(e2.message)})});return}
   if(Notification.permission==='denied'){say('スマホの設定で通知が止められています。エリア長に言ってください');return}
   say('準備しています…画面に「許可」が出たら押してください');
   Notification.requestPermission().then(function(p){
@@ -76,7 +76,7 @@ var yatteru=false;
 function touroku(){
   if(yatteru||on||!N||!reg)return Promise.resolve();yatteru=true;
   return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(x){
-      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){return window.hsMaeno?hsMaeno(x.endpoint):0}).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
+      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){return window.hsMaeno?hsMaeno(x.endpoint):0}).then(function(){on=true;s('hs_reg',N);s('hs_regT',String(Date.now()));show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
     }).then(function(){yatteru=false},function(e){yatteru=false;throw e});
 }
 function atokara(){if(Notification.permission==='granted'&&!on&&osita)touroku().catch(function(e){say('登録できませんでした：'+(e&&e.message||e))})}
