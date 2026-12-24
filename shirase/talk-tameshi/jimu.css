@@ -1,0 +1,13 @@
+/* 事務所手帳から開いた時だけ読む（2026-12-24 立案者：勝江さん）。事務所で使わない物をしまう。ほかの人の画面は変わらない */
+#tame,#bell,#isoB,#mou,#orgq,#yomu,.jimu #orgH{display:none!important}
+#haya [data-m="okure"],#haya [data-t="着きました"]{display:none}
+#haya{grid-template-columns:repeat(4,1fr)!important}
+/* 設定：字の大きさ・返事のボタン・画面の明るさ・だれが見られるか、だけ */
+#naru,#naru+a,#kos,h2:has(+#kos),#setsu .naka>p,#setsu details~details{display:none!important}
+@media(max-width:999px){#haya{grid-template-columns:3fr 5fr 5fr 3fr!important;gap:8px 6px}#haya button{font-size:min(calc(17.500px*min(var(--ji),1.1)),4.7vw);padding:0!important;gap:0;letter-spacing:-.02em}#haya button::before{display:none!important}}
+/* パソコン：字を大きく。返事のボタンと道具を1段に並べて、話の所を広く */
+@media(min-width:1000px){:root{--jb:max(1.05,min(var(--ji),1.15))}.tx{font-size:calc(24px*var(--ji))}#pcT{display:none}
+body:has(#org:not(.hide)) #aki{display:none!important}#tree{padding-bottom:20px}#tree .dp{display:grid;grid-template-columns:1fr 1fr}#tree .dh{grid-column:1/-1}#tree .pr:nth-child(even){border-right:1px solid var(--sen)}
+#bar>*{max-width:none!important}#haya button{font-size:17px;padding:0 4px;gap:4px}}
+@media(min-width:1240px){#bar{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);column-gap:14px;align-items:center}#bar>*{grid-column:1/-1;width:100%}
+#bar>#haya{grid-column:1}#bar>#dougu{grid-column:2;margin-left:0;margin-right:0}}

@@ -17,7 +17,7 @@ let ROOMS={},MSGS=[],sheetId=null; // ROOMS：部屋ごとの入っている人�
 const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
 let hajime=0;function go0(){if(hajime)return;hajime=1;$('retry').classList.add('hide');start().catch(()=>{hajime=0;if(!db){$('state').textContent='つながりません。電波のある所で「もう一度つなぐ」を押してください';$('retry').classList.remove('hide')}else no()})}
 if(P&&K)go0();
-else $('state').textContent='配送手帳の「トーク」のボタンから開いてください';
+else $('state').textContent=self.JIMU?'事務所手帳の「かりん」から開いてください':'配送手帳の「トーク」のボタンから開いてください';
 async function start(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   await js(B+'app-compat.js');await Promise.all([js(B+'auth-compat.js'),js(B+'firestore-compat.js')]);
@@ -30,7 +30,8 @@ async function start(){
   db.doc('people/'+P).onSnapshot(s=>{me=s.data()||{};const h={name:me.name};LS.set('home',JSON.stringify(h));drawHome(h);$('state').textContent=''},e=>{no();if(e&&e.code==='permission-denied')kiesaru()});
   db.collection('rooms').where('members','array-contains',P).onSnapshot(q=>{
     ROOMS={};q.forEach(x=>{ROOMS[x.id]=x.data({serverTimestamps:'estimate'})});watchLast();drawRooms();if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)heyaDeru();else{wait=0;head();drawMsgs()}}},no);
-  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
+  const OM={},meibo=(k,s)=>{OM[k]=s.data()||{};const a=OM.tree||{},b=OM.jimu||{},ap=a.people||[],ad=a.depts||[];ORG={...a,depts:[...ad,...(b.depts||[]).filter(d=>!ad.some(x=>x.id===d.id))],people:[...ap,...(b.people||[]).filter(y=>!ap.some(x=>x.p===y.p))]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}};
+  ['tree','jimu'].forEach(k=>db.doc('org/'+k).onSnapshot(s=>meibo(k,s),()=>{}));
   bell();db.waitForPendingWrites().then(ringNow).catch(()=>{});
   const h=location.hash.match(/^#talk\/([A-Za-z0-9_-]+)/);if(h)openRoom(h[1]);
 }
@@ -78,7 +79,7 @@ function drawRooms(){const T=$('rooms');T.textContent='';const kaku=LS.get('kaku
     const rt=el('span','rt');rt.append(el('time','',l.m?tlabel(t):''));if(l.n)rt.append(el('span','badge',l.n>=30?'30+':l.n));na.append(rt);b.append(shirushi(r),x,el('span','ya','›'));b.onclick=()=>openRoom(id);T.append(b)});
   if(!a.length)T.append(el('div','nm none',KANA?'したの「あいてを えらぶ」から はじめます':'下の「相手を選ぶ」から始めます'))}
 function bell(){const x='Notification'in window&&Notification.permission==='granted';$('bell').classList.toggle('hide',x);$('naru').textContent=x?(KANA?'この すまほは おとが なります':'このスマホは、音が鳴ります'):(KANA?'この すまほは まだ なりません':'このスマホは、まだ鳴りません');$('naru').className='naru'+(x?'':' aka')}
-function no(){$('state').textContent='開けませんでした。配送手帳の「トーク」のボタンから開き直してください'}
+function no(){$('state').textContent=self.JIMU?'開けませんでした。事務所手帳の「かりん」から開き直してください':'開けませんでした。配送手帳の「トーク」のボタンから開き直してください'}
 $('retry').onclick=()=>{if(db)location.reload();else go0()};
 function denpa(){$('off').classList.toggle('hide',navigator.onLine);if(db)drawRooms()}addEventListener('online',()=>{denpa();if(P&&K&&!hajime)go0()});addEventListener('offline',denpa);denpa();
 let pend=null; // 知らせから開いたとき、部屋の一覧が届くまで待つ
@@ -164,7 +165,7 @@ $('sheetx').onclick=modoru;$('back').onclick=modoru;
 const heyaDeru=()=>{matX();KAERI=null;$('bar').classList.remove('yomi');document.body.classList.remove('heya');okutta('');if(unsub)unsub();unsub=null;room=null;wait=0;closeSheet();$('msheet').classList.add('hide');$('talk').classList.add('hide');$('home').classList.remove('hide');$('title').textContent='トーク';scrollTo(0,0)};
 const ATO={all(){try{return JSON.parse(LS.get('ato')||'{}')}catch(e){return{}}},set(r,v){const x=this.all();if(v)x[r]=1;else delete x[r];LS.set('ato',JSON.stringify(x))}};
 const URA=async f=>{const c=await caches.open('tt-ura'),x=await c.match('/tt-ura');const l=f(x?await x.json():[]);await c.put('/tt-ura',new Response(JSON.stringify(l)))};
-function uraoku(r,m,o,ph){try{const u=firebase.auth().currentUser;URA(l=>[...l,{r,m,th:ph?ph.th:'',img:ph?ph.img:'',text:o.text,from:o.from,fromName:o.fromName,rt:u&&u.refreshToken||'',key:self.FIREBASE_CONFIG.apiKey,pj:self.FIREBASE_CONFIG.projectId,nu:self.NOTIFY_URL||'',re:o.re||'',shi:(ROOMS[r]||{}).kind==='g'&&SHIZUKA.test(o.text)}]).then(()=>navigator.serviceWorker.ready).then(s=>s.sync&&s.sync.register('tk-mada')).catch(()=>{})}catch(e){}}
+function uraoku(r,m,o,ph){if(self.JIMU)return;try{const u=firebase.auth().currentUser;URA(l=>[...l,{r,m,th:ph?ph.th:'',img:ph?ph.img:'',text:o.text,from:o.from,fromName:o.fromName,rt:u&&u.refreshToken||'',key:self.FIREBASE_CONFIG.apiKey,pj:self.FIREBASE_CONFIG.projectId,nu:self.NOTIFY_URL||'',re:o.re||'',shi:(ROOMS[r]||{}).kind==='g'&&SHIZUKA.test(o.text)}]).then(()=>navigator.serviceWorker.ready).then(s=>s.sync&&s.sync.register('tk-mada')).catch(()=>{})}catch(e){}}
 const SHIZUKA=/^(了解しました|はい)$|^【スタンプ[^】]*】了解！$|^（.+さんを(入れました|外しました)）$|^（.+さんが抜けました）$/;
 async function okuru(t,ph,heya,re,mid){if(!(heya||room)||!me||!me.name){$('err').textContent='まだつながっていません。少し待って、もう一度「送る」を押してください';return false}
   const r=heya||room,ref=mid?db.doc('rooms/'+r+'/messages/'+mid):db.collection('rooms/'+r+'/messages').doc(),o={text:t.slice(0,2000),from:P,fromName:me.name,at:firebase.firestore.FieldValue.serverTimestamp(),readBy:[P]};if(re&&!YNG)o.re=re;$('err').textContent='';
@@ -189,7 +190,7 @@ function erabu(dai,a,b2){matX();$('kikuT').textContent=dai;const put=(T,a)=>{T.t
 const kikuO=()=>{okutta('');$('err').textContent='';$('kiku').classList.remove('hide');$('bar').classList.add('kiite')};
 const OKURE=()=>erabu(KANA?'なんぷん おくれますか':'どのくらい遅れますか',[['5分','5分ほど遅れます','5ふん'],['10分','10分ほど遅れます','10ぷん'],['20分','20分ほど遅れます','20ぷん'],['30分','30分ほど遅れます','30ぷん'],['1時間','1時間ほど遅れます','1じかん'],['分からない','遅れます。時間はまだ分かりません','わからない']]);
 document.querySelectorAll('#haya button').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k==='okure')OKURE();
-  else if(k==='hoka')erabu(KANA?'ほかの へんじ':'ほかの返事',[['はい','はい','はい'],['電話ください','電話をください','でんわ ください'],['折り返します','確認して、折り返します','おりかえします'],['今日 休みます','今日、休みます','きょう やすむ'],['お客さんから電話あり','お客さんから電話がありました。折り返しをお願いします','おきゃくさんから でんわ']],[[ISO?'急ぎをやめる':'急ぎで書く',()=>{ISO=!ISO;isogi();kikuX();$('txt').focus()},ISO?'いそぎを やめる':'いそぎで かく'],[ATO.all()[room]?'あとで見る印を外す':'あとで見る印',()=>{ATO.set(room,!ATO.all()[room]);kikuX();drawRooms();if(ATO.all()[room])$('err').textContent=KANA?'いちらんの うえに だします':'一覧の上に「返事がまだ」と出します'},'じぶんの しるし']]);else sugu(b.dataset.t)});
+  else if(k==='hoka')erabu(KANA?'ほかの へんじ':'ほかの返事',[['はい','はい','はい'],['電話ください','電話をください','でんわ ください'],['折り返します','確認して、折り返します','おりかえします'],['今日 休みます','今日、休みます','きょう やすむ'],['お客さんから電話あり','お客さんから電話がありました。折り返しをお願いします','おきゃくさんから でんわ']],[...self.JIMU?[]:[[ISO?'急ぎをやめる':'急ぎで書く',()=>{ISO=!ISO;isogi();kikuX();$('txt').focus()},ISO?'いそぎを やめる':'いそぎで かく']],[ATO.all()[room]?'あとで見る印を外す':'あとで見る印',()=>{ATO.set(room,!ATO.all()[room]);kikuX();drawRooms();if(ATO.all()[room])$('err').textContent=KANA?'いちらんの うえに だします':'一覧の上に「返事がまだ」と出します'},'じぶんの しるし']]);else sugu(b.dataset.t)});
 let ISO=false;const yoruka=()=>{if(MAZE)return false;const n=new Date().getHours();return n<5||n>=22};function isogi(){$('txt').placeholder=KANA?'かく':'書く';$('bar').classList.toggle('iso',ISO);const y=yoruka(),r=ROOMS[room]||{},na=((NAS[room]||{}).a||[]).filter(n=>(r.members||[]).some(p=>p!==P&&NAME[p]===n)),nT=na.length>3?na.length+(KANA?'にんの すまほ':'人のスマホ'):na.map(n=>n.split(/[\s　]/)[0]+'さん').join('・');
   $('isoB').classList.toggle('hide',!ISO&&!y&&!na.length);$('isoT').textContent=ISO?(KANA?'いそぎ：よるも やすみも なります':'急ぎ：夜や休みでも鳴ります'):na.length?(KANA?nT+'は おとが でません':nT+'は音が出ません'):KANA?'よるは おとなしで とどきます':'夜は、音なしで届きます';$('isoX').classList.toggle('hide',!ISO&&!y);$('isoX').textContent=KANA?(ISO?'やめる':'いそぎに する'):ISO?'やめる':'急ぎにする'}$('isoX').onclick=()=>{ISO=!ISO;isogi();$('txt').focus()};
 $('txt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('send').click()}};
@@ -228,10 +229,10 @@ function dept(d){const box=el('div','dp'),h=el('div','dh'),ps=under(d.id),can=ps
 const KUMIB=el('button','btn sub');
 const kana=t=>t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)),yomi=x=>kana(x.yomi||''),yomiP=p=>{const x=ORG.people.find(v=>v.p===p);return x?yomi(x):''};
 function drawOrg(){const q=$('orgq').value.replace(/\s/g,''),T=$('tree');T.textContent='';
-  if(q){const box=el('div','dp');const hit=ORG.people.filter(x=>x.name.replace(/\s/g,'').includes(q)||yomi(x).includes(kana(q)));hit.forEach(x=>box.append(person(x)));if(!hit.length)box.append(el('div','nm none','見つかりません'));T.append(box)}
-  else if(!ORG.people.length)T.append(el('div','nm none','名簿はまだ入っていません'));else ORG.depts.filter(d=>!d.up).forEach(d=>T.append(dept(d)));
+  if(q){const box=el('div','dp');const hit=ORG.people.filter(x=>!(KUMI&&x.d==='jimu')&&x.name.replace(/\s/g,'').includes(q)||!(KUMI&&x.d==='jimu')&&yomi(x).includes(kana(q)));hit.forEach(x=>box.append(person(x)));if(!hit.length)box.append(el('div','nm none','見つかりません'));T.append(box)}
+  else if(!ORG.people.length)T.append(el('div','nm none','名簿はまだ入っていません'));else ORG.depts.filter(d=>!d.up&&!(KUMI&&d.id==='jimu')).forEach(d=>T.append(dept(d)));
   T.append(KUMIB);
-  const n=PICK.size;$('orgH').textContent=ADD?(KANA?'たす ひとを おします':'足す人の名前を押します。前の話は、その人には見えません'):KUMI?(KANA?'いれる ひとを ぜんぶ おします':'入れる人の名前を全部押します'):KANA?'なまえを おすと はなせます':'名前を押すと、すぐ話せます';KUMIB.classList.toggle('hide',!!KUMI);KUMIB.textContent=KANA?'なんにんかで はなす':'何人かでグループを作る';$('orgbar').classList.toggle('hide',!KUMI&&!$('picked').dataset.e);$('orggo').classList.toggle('hide',!KUMI);
+  const n=PICK.size;$('orgH').textContent=ADD?(KANA?'たす ひとを おします':'足す人の名前を押します。前の話は、その人には見えません'):KUMI?(KANA?'いれる ひとを ぜんぶ おします':'入れる人の名前を全部押します'):KANA?'なまえを おすと はなせます':'名前を押すと、すぐ話せます';KUMIB.classList.toggle('hide',!!KUMI||!!self.JIMU);KUMIB.textContent=KANA?'なんにんかで はなす':'何人かでグループを作る';$('orgbar').classList.toggle('hide',!KUMI&&!$('picked').dataset.e);$('orggo').classList.toggle('hide',!KUMI);
   $('picked').textContent=$('picked').dataset.e||(n?(KANA?'えらんだ ひと '+n+'にん：':'選んだ人 '+n+'人：')+[...PICK].map(nameOf).join('、'):KANA?'まだ えらんで いません':'まだ選んでいません');$('picked').dataset.e='';
   $('gname').classList.toggle('hide',!mk);const g=$('orggo');g.disabled=!n||(!ADD&&n<2);g.textContent=ADD?(KANA?'たす':n?n+'人を足す':'足す'):n<2?(KANA?'2にんから つくれます':'2人から作れます'):KANA?'つくる':mk?'この名前で作る':(n+1)+'人のグループを作る'}
 KUMIB.onclick=()=>{KUMI=KUMI?0:1;PICK=new Set();DEPT=null;mk=0;drawOrg()};
