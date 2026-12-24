@@ -16,7 +16,17 @@ button.on{background:#2e7d32}
 .msg{font-size:22px;text-align:center;min-height:1.6em;margin:8px 0}
 .box{background:#fff;border-radius:14px;padding:14px;font-size:20px;margin-top:16px}
 .box b{display:block;font-size:21px;margin-bottom:4px}
-</style></head><body>
+/* 2026-12-24 まだ見ていない知らせ。無い時は何も出さず、場所も取らない */
+#hs{display:none;position:fixed;left:0;right:0;top:0;z-index:6;max-height:46vh;overflow-y:auto;background:#5c0f0a;padding:8px;color:#14212e}#hs.ari{display:block}
+#hs button,#hsN button{display:flex;align-items:center;gap:8px;width:100%;min-height:72px;margin:0 0 8px;padding:10px 12px;border:0;border-radius:14px;background:#fff;color:#14212e;font:700 20px/1.35 "Noto Sans JP","Hiragino Sans",sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}#hs button:last-child{margin:0}
+#hs .n{flex:1;min-width:0}#hs small{display:block;font-size:18px;color:#b3190f}#hs b{display:block;font-size:23px}#hs .h{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:500}
+#hs i,.maru{flex:none;font-style:normal;background:#d1131f;color:#fff;border-radius:999px;min-width:34px;padding:2px 9px;text-align:center;font-size:20px}#hs .ya{flex:none;font-size:30px;color:#b3190f}
+#hs.chiisai button{min-height:56px}#hs.chiisai .h,#hs.chiisai small{display:none}#hs.chiisai b{font-size:21px}
+#hsN{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:7;background:#fff;flex-direction:column}#hsN.ari{display:flex}#hsN .m{flex:none;margin:0;border-radius:0;background:#0a5fb4;color:#fff;min-height:60px;font-size:22px}
+#hsN iframe{flex:1;width:100%;border:0}#hsN .z{flex:1;overflow-y:auto;padding:16px;font-size:23px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}#hsN .z small{display:block;font-size:19px;font-weight:700;color:#b3190f}#hsN .z b{display:block;font-size:27px;line-height:1.35;margin:4px 0 14px}
+#hsN .t{flex:none;margin:8px;width:auto;background:#b3190f;color:#fff;font-size:22px;justify-content:center}
+</style><script src="mada.js" defer></script></head><body>
+<div id="hs" role="region" aria-label="まだ見ていない知らせ"></div><div id="hsN" role="dialog" aria-label="知らせの中身"></div>
 <header>&#x1F514; 花梨 配送の知らせ</header>
 <main>
 <div class="who" id="who"></div>
@@ -40,14 +50,14 @@ function say(t){m.textContent=t}
 function api(fn,args){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.result})}
 function u8(x){x=x.replace(/-/g,'+').replace(/_/g,'/');x+='===='.slice(x.length%4||4);var r=atob(x),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 var reg=null,on=false;
-function techou(){var U=g('hs_u');if(!U)return;var P=g('hs_p');var f=document.getElementById('tf');if(!f){f=document.createElement('iframe');f.id='tf';f.setAttribute('allow','geolocation; camera; microphone; clipboard-write');f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff;z-index:5';document.body.appendChild(f);f.src=TECHOU+'?'+(P?'p='+encodeURIComponent(P)+'&':'')+'u='+encodeURIComponent(U);}}
-function clearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}try{if(reg)reg.getNotifications().then(function(ns){ns.forEach(function(n){n.close()})})}catch(e){}}
-document.addEventListener('visibilitychange',function(){if(!document.hidden)clearBadge()});
-/* 2026-12-21 開いたらアイコンの印を消す */try{if(navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}
+function techou(){var U=g('hs_u');if(!U)return;var P=g('hs_p');var f=document.getElementById('tf');if(!f){f=document.createElement('iframe');f.id='tf';f.setAttribute('allow','geolocation; camera; microphone; clipboard-write');f.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#fff;z-index:5';document.body.appendChild(f);if(window.hsTakasa)hsTakasa();f.src=TECHOU+'?'+(P?'p='+encodeURIComponent(P)+'&':'')+'u='+encodeURIComponent(U);}}
+/* 2026-12-24 開いただけでは、知らせもアイコンの印も消さない。中身を見た分だけ消す（下の「まだ見ていない知らせ」） */
 function show(){b.textContent=on?'知らせはオン（押すと試しに鳴らす）':'このスマホに知らせを出す';b.className=on?'on':''}
 if(!N){b.disabled=true}
 if(!('serviceWorker' in navigator)||!('PushManager' in window)){say('このスマホでは使えません。エリア長に言ってください');b.disabled=true}
-else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';show();clearBadge();if(on)techou()});
+else navigator.serviceWorker.register('sw.js').then(function(r){reg=r;return r.pushManager.getSubscription()}).then(function(x){on=!!x&&Notification.permission==='granted';s('hs_on',on?'1':'');show();if(on)techou();else{var f=document.getElementById('tf');if(f){f.remove();if(window.hsTakasa)hsTakasa()}}});
+/* 2026-12-24 前に登録できているスマホは、確かめを待たずに手帳を読み始める（だめだった時は、上で登録の画面に戻る） */
+if(g('hs_on')==='1'&&window.Notification&&Notification.permission==='granted')techou();
 b.onclick=function(){
   if(!N||!reg)return;
   if(on){say('鳴らしています…');api('pushTestHaisou',[N,T]).then(function(){say('送りました。鳴れば大丈夫です')}).catch(function(e){if(!/登録/.test(e.message)){say(e.message);return}
@@ -66,12 +76,99 @@ var yatteru=false;
 function touroku(){
   if(yatteru||on||!N||!reg)return Promise.resolve();yatteru=true;
   return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)}).then(function(x){
-      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
+      return api('pushSubHaisou',[N,T,JSON.parse(JSON.stringify(x)),navigator.userAgent]).then(function(){return window.hsMaeno?hsMaeno(x.endpoint):0}).then(function(){on=true;show();say('登録できました。試しに鳴らします…');return api('pushTestHaisou',[N,T])}).then(function(){say('登録できました。鳴れば大丈夫です');setTimeout(techou,2500)});
     }).then(function(){yatteru=false},function(e){yatteru=false;throw e});
 }
 function atokara(){if(Notification.permission==='granted'&&!on&&osita)touroku().catch(function(e){say('登録できませんでした：'+(e&&e.message||e))})}
 var osita=false;b.addEventListener('click',function(){osita=true});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)atokara()});
 try{navigator.permissions.query({name:'notifications'}).then(function(x){x.onchange=atokara}).catch(function(){})}catch(e){}
+</script>
+<script>
+/* ===== まだ見ていない知らせ（2026-12-24 勝江さん「どれに通知があったのか分かりづらい」） =====
+   一番上に、何の・だれから・中身の頭を出す。押すとその中身へ着き、見た分だけ消える。控えは mada.js */
+(function(){
+var H=document.getElementById('hs'),NK=document.getElementById('hsN'),L=[],HK={},techouE=null,ima=null,chiisai=false,KU=null;
+var TE=/^https:\/\/([\w-]+-script\.googleusercontent\.com|script\.google\.com)$/;
+try{KU=new Intl.Segmenter('ja',{granularity:'word'})}catch(e){}
+/* 言葉の途中で折り返さない：言葉の切れ目にだけ、折り返してよい印を入れる */
+function ji(e,t){t=String(t||'').replace(/ /g,'\u00a0');if(!KU){e.textContent=t;return e}var m='';Array.from(KU.segment(t)).forEach(function(s){if(m&&!(/[\d→\/:]$/.test(m)&&/^[→\/:\d時分月日件食個人台本]/.test(s.segment))&&!/^[ぁ-んー、。，．・）」】』！？!?)\u00a0]+$/.test(s.segment))e.appendChild(document.createElement('wbr'));e.appendChild(document.createTextNode(s.segment));m=s.segment});return e}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(t==='button')e.type='button';if(x!=null)ji(e,x);return e}
+/* 何の・だれから。k は手帳のボタンに当てる印 */
+function nani(z){var u=z.url,t=z.title,b=z.body.replace(/\s*\n\s*/g,'　'),m,r=HS.heya(u);
+ if(z.kara)return{k:'',s:'新しい知らせ',d:'中身を読みこめませんでした',b:'電波のある所で押してください'};
+ if(r)return{k:'talk',s:'トーク',d:/^d_/.test(r)&&!/[、。]/.test(t)?t+'さん':t,b:b};
+ if(/[?&]page=okuru/.test(u)||/からお知らせ$/.test(t))return{k:'okuru',s:'お知らせ',d:t.replace(/からお知らせ$/,''),b:b};
+ if(/[?&]page=kiku/.test(u))return{k:'kiku',s:'聞きたいこと',d:t,b:b};
+ if(/[?&]page=seibi/.test(u))return{k:'seibi',s:'車の整備',d:t==='車の整備'?b:t,b:t==='車の整備'?'':b};
+ if(/\/admin\.html/.test(u))return{k:'shinki',s:'新規取引',d:t,b:b};
+ if(/[?&]p=zan/.test(u))return{k:'zan',s:'残のやりとり',d:t,b:b};
+ if(m=t.match(/^【エリア長 (.+)】$/))return{k:'',s:'エリア長から',d:m[1],b:b};
+ if(m=t.match(/^【([^】]{1,10})】\s*(.+)$/)){var n=m[1];return{k:n==='注文の変更'?'chumon':/^申告/.test(n)?'shinkoku':/緊急|警報|運用/.test(n)?'':'claim',s:n,d:m[2],b:b}}
+ return{k:'',s:'お知らせ',d:t,b:b}}
+function toki(z){var m=String(z.t).match(/^(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/),d=m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):new Date(z.at),n=new Date();return(d.toDateString()===n.toDateString()?'':(d.getMonth()+1)+'月'+d.getDate()+'日 ')+d.getHours()+'時'+('0'+d.getMinutes()).slice(-2)+'分'}
+function atama(w,z){var e=el('small','',w.s+'　');e.appendChild(document.createElement('wbr'));var t=document.createElement('span');t.style.whiteSpace='nowrap';t.textContent=toki(z);e.appendChild(t);return e}
+/* 新しい順。トークは部屋ごとに1枚 */
+function matome(){var o={},R=[];L.slice().reverse().forEach(function(z){var r=HS.heya(z.url);if(r&&o[r]){o[r].n++;return}var x={z:z,n:1,r:r};if(r)o[r]=x;R.push(x)});R.forEach(function(x){if(x.r&&HK[x.r]&&HK[x.r].i===x.z.i)x.n=HK[x.r].n});return R}
+function egaku(){
+ var R=matome();H.textContent='';H.className=(R.length?'ari':'')+(chiisai?' chiisai':'');
+ if(chiisai&&R.length>1){var b=el('button'),n=el('span','n');n.appendChild(el('b','','まだ見ていない知らせ'));b.appendChild(n);b.appendChild(el('i','',R.length));b.onclick=function(){chiisai=false;egaku();window.focus()};H.appendChild(b)}
+ else R.forEach(function(x){var z=x.z,w=nani(z),b=el('button'),n=el('span','n');n.appendChild(atama(w,z));n.appendChild(el('b','',w.d));if(w.b)n.appendChild(el('span','h',w.b));b.appendChild(n);if(x.n>1)b.appendChild(el('i','',x.n));b.appendChild(el('span','ya','›'));b.onclick=function(){hiraku(z)};H.appendChild(b)});
+ hsTakasa();
+ var K={};R.forEach(function(x){var k=nani(x.z).k;if(k)K[k]=(K[k]||0)+x.n});if(techouE)try{techouE.w.postMessage({hs:'kazu',k:K},techouE.o)}catch(e){}
+}
+window.hsTakasa=function(){var h=H.offsetHeight,f=document.getElementById('tf');if(f){f.style.top=h+'px';f.style.height='calc(100% - '+h+'px)';document.body.style.paddingTop=''}else document.body.style.paddingTop=h?h+'px':''};
+function yomu(){return HS.yomu().then(function(a){L=a;egaku();return a})}
+function mita(f){return HS.mita(f).then(yomu)}
+/* 中身を開く。中身が出てから「見た」にする */
+function hiraku(z){
+ if(z.kara)return toru().then(function(){var y=L.filter(function(x){return !x.kara&&x.at>=z.at-1000})[0];if(y)hiraku(y);else if(L.some(function(x){return x.kara}))naka(z,1)});
+ if(HS.heya(z.url)){location.href=z.url;return}
+ if(!/^https:/.test(z.url)){naka(z);return mita(function(x){return x.i===z.i})}
+ var onaji=function(x){return x.url===z.url};
+ if(/^https:\/\/(script\.google\.com\/|katsue-king\.github\.io\/)/.test(z.url)){waku(z,function(){if(navigator.onLine!==false)mita(onaji)});return}
+ mita(onaji).then(function(){if(!window.open(z.url,'_blank'))location.href=z.url});
+}
+function ue(){NK.textContent='';var b=el('button','m','‹ '+(document.getElementById('tf')?'手帳にもどる':'もどる'));b.onclick=function(){if(history.state&&history.state.hs)history.back();else tojiru()};NK.appendChild(b);if(!ima){try{history.pushState({hs:1},'')}catch(e){}}ima=1;NK.className='ari'}
+function naka(z,ng){ue();var w=nani(z),d=el('div','z');d.appendChild(atama(w,z));d.appendChild(el('b','',w.d));var p=el('span');z.body&&!ng?ji(p,z.body):ji(p,w.b);d.appendChild(p);NK.appendChild(d);
+ var T=L.filter(function(x){return x.i!==z.i&&!x.url&&!x.kara}).reverse(),k=w.k,S=T.filter(function(x){return nani(x).k===k})[0]||T[0];if(S&&!ng){var b=el('button','t','つぎを見る（あと'+T.length+'件）');b.onclick=function(){hiraku(S)};NK.appendChild(b)}}
+function waku(z,f){ue();var i=document.createElement('iframe');i.title=nani(z).s;i.setAttribute('allow','camera; microphone; geolocation; clipboard-write');i.onload=function(){f();i.onload=null};i.src=z.url;NK.appendChild(i)}
+function tojiru(){ima=null;NK.className='';NK.textContent=''}
+addEventListener('popstate',function(e){if(ima&&!(e.state&&e.state.hs))tojiru()});
+/* 電波が無くて中身が取れなかった分を、取り直す */
+function moratta(x){return x&&x.t&&x.title!==HS.TAMESHI?HS.tasu(x).then(HS.soroeru).then(yomu):null}
+function toru(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){return s?api('pushNext',[s.endpoint]):null}).then(moratta).catch(function(){})}
+/* スマホを替えた・入れ直した時：きのうから今までの最後の1通を拾う（トークは、読んであれば下の確かめで消える） */
+window.hsMaeno=function(ep){return api('pushNext',[ep]).then(function(x){if(!x||!x.t)return;var t=Date.parse(x.t.replace(/\//g,'-').replace(' ','T')+':00+09:00');if(Date.now()-t<864e5)return moratta({title:x.title,body:x.body,url:x.url,t:x.t,n:x.n})}).catch(function(){})};
+/* トークを別のスマホ・パソコンで先に読んだ時：本物の「読んだ」の印を見て消す。知らせが残っている部屋だけ見る */
+function kagi(){return new Promise(function(ok,ng){var q=indexedDB.open('firebaseLocalStorageDb');q.onupgradeneeded=function(){q.transaction.abort()};q.onerror=ng;q.onsuccess=function(){var d=q.result;try{var g=d.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();g.onsuccess=function(){d.close();var x=g.result.map(function(v){return v.value}).filter(function(v){return v&&v.stsTokenManager})[0];x?ok(x.stsTokenManager):ng()};g.onerror=ng}catch(e){d.close();ng(e)}}})}
+function sette(){return self.FIREBASE_CONFIG?Promise.resolve():new Promise(function(ok,ng){var s=document.createElement('script');s.src='talk/firebase-config.js';s.onload=ok;s.onerror=ng;document.head.appendChild(s)})}
+var mitaT=0;
+function tashikame(){
+ var R=matome().filter(function(x){return x.r}).slice(0,5),P=g('tk_p');if(!R.length||!P||Date.now()-mitaT<5000)return Promise.resolve();mitaT=Date.now();var C;
+ return sette().then(function(){C=self.FIREBASE_CONFIG;return kagi()}).then(function(k){return k.expirationTime>Date.now()+60000?k.accessToken:fetch('https://securetoken.googleapis.com/v1/token?key='+C.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(k.refreshToken)}).then(function(r){return r.json()}).then(function(j){return j.id_token||Promise.reject()})}).then(function(tk){
+  var B='https://firestore.googleapis.com/v1/projects/'+C.projectId+'/databases/(default)/documents/rooms/',O={headers:{Authorization:'Bearer '+tk}},ms=function(f){return f&&f.timestampValue?Date.parse(f.timestampValue):0};
+  return Promise.all(R.map(function(x){return Promise.all([fetch(B+x.r,O).then(function(r){return r.ok?r.json():Promise.reject()}),fetch(B+x.r+'/yonda/all',O).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}})]).then(function(v){
+    var j=(((v[0].fields.joined||{}).mapValue||{}).fields||{})[P],yo=ms((v[1].fields||{})[P]),q={from:[{collectionId:'messages'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:20};
+    if(j)q.where={fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN_OR_EQUAL',value:j}};
+    return fetch(B+x.r+':runQuery',{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:q})}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(a){
+     var M=a.filter(function(y){return y.document}).map(function(y){return y.document.fields});if(!M.length)return;
+     var n=M.filter(function(f){return(f.from||{}).stringValue!==P&&!(f.del||{}).booleanValue&&!(((f.readBy||{}).arrayValue||{}).values||[]).some(function(w){return w.stringValue===P})&&!(ms(f.at)&&yo>=ms(f.at))}).length;
+     if(!n)return HS.mita(function(z){return HS.heya(z.url)===x.r&&z.at<=x.z.at});HK[x.r]={i:x.z.i,n:n}})}).catch(function(){})}))
+ }).then(yomu).catch(function(){})}
+/* 手帳の画面とのやり取り。手帳が開いたら数を渡し、数の付いたボタンが押されたら、その中身を開く */
+addEventListener('message',function(e){var d=e.data;if(!d||!TE.test(e.origin))return;if(d.hs==='techou'){techouE={w:e.source,o:e.origin};egaku()}else if(d.hs==='osu'){var x=matome().filter(function(y){return nani(y.z).k===d.k})[0];if(x)hiraku(x.z)}});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.hs==='kita')yomu();else if(d.hs==='hiraku')yomu().then(function(){hitotsu(d.i)})});
+function hitotsu(i){var z=L.filter(function(x){return x.i===i})[0];if(z)hiraku(z)}
+/* 手帳を触り始めたら、細い1行にして場所をゆずる */
+addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.id==='tf'&&L.length&&!chiisai){chiisai=true;egaku()}},0)});
+addEventListener('resize',function(){hsTakasa()});
+function hajime(){if(!window.HS)return;var m=location.hash.match(/^#m=(\w+)/);if(m)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ return HS.hirou().then(yomu).then(function(){HS.soroeru();if(m)hitotsu(m[1]);if(L.some(function(z){return z.kara}))toru();return tashikame()})}
+document.addEventListener('DOMContentLoaded',hajime);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){chiisai=false;hajime()}});
+addEventListener('pageshow',function(e){if(e.persisted)hajime()});
+addEventListener('hashchange',function(){if(/^#m=/.test(location.hash))hajime()});
+})();
 </script>
 </body></html>

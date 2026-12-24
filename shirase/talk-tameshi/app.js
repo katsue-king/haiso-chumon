@@ -10,7 +10,7 @@ try{const c=JSON.parse(LS.get('home')||'null');if(c&&P)drawHome(c)}catch(e){}
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let done=0;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=1;const go=()=>{if($('txt').value.trim()||!$('org').classList.contains('hide'))setTimeout(go,3000);else location.reload()};go()})}
-if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});
+let HSOK=0; // 2026-12-24 つながって、今の文が本当に出た時だけ「見た」にする（前に残した画面を見ただけでは、知らせを消さない）
 if(LS.get('b'))document.querySelector('a.back').href=LS.get('b');
 let db=null,me=null,room=null,unsub=null;
 let ROOMS={},MSGS=[],sheetId=null; // ROOMS：部屋ごとの入っている人（members）と名前（names）。だれが読んだかを名前で出すため
@@ -82,11 +82,11 @@ function no(){$('state').textContent='開けませんでした。配送手帳の
 $('retry').onclick=()=>{if(db)location.reload();else go0()};
 function denpa(){$('off').classList.toggle('hide',navigator.onLine);if(db)drawRooms()}addEventListener('online',()=>{denpa();if(P&&K&&!hajime)go0()});addEventListener('offline',denpa);denpa();
 let pend=null; // 知らせから開いたとき、部屋の一覧が届くまで待つ
-function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;const kara=!$('org').classList.contains('hide');if(room!==id){room=id;MSGS=[];KAZU=Math.max(40,midoku(id)+10,SAKI);$('msgs').textContent=''}else if(SAKI>KAZU)KAZU=SAKI;SAKI=0;matX();okutta('');kikuX();ISO=false;isogi();if(ROOMS[id].members.length>CHIISAI)yoMiru(id);KAERI=null;kaeriD();narasu0(id);$('txt').value=DR.get(id);nagasa();$('err').textContent='';$('atara').classList.add('hide');if(!kara&&$('talk').classList.contains('hide'))fukaku();closeSheet();$('home').classList.add('hide');$('talk').classList.remove('hide');$('org').classList.add('hide');head();document.body.classList.add('heya');
+function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;const kara=!$('org').classList.contains('hide');if(room!==id){room=id;MSGS=[];HSOK=0;KAZU=Math.max(40,midoku(id)+10,SAKI);$('msgs').textContent=''}else if(SAKI>KAZU)KAZU=SAKI;SAKI=0;matX();okutta('');kikuX();ISO=false;isogi();if(ROOMS[id].members.length>CHIISAI)yoMiru(id);KAERI=null;kaeriD();narasu0(id);$('txt').value=DR.get(id);nagasa();$('err').textContent='';$('atara').classList.add('hide');if(!kara&&$('talk').classList.contains('hide'))fukaku();closeSheet();$('home').classList.add('hide');$('talk').classList.remove('hide');$('org').classList.add('hide');head();document.body.classList.add('heya');
   if(unsub)unsub();
   const j=(ROOMS[id]&&ROOMS[id].joined||{})[P];let qy=db.collection('rooms/'+id+'/messages');if(j)qy=qy.where('at','>=',j);
   let hatsu=1;const kiku=()=>{if(unsub)unsub();unsub=qy.orderBy('at').limitToLast(KAZU).onSnapshot({includeMetadataChanges:true},q=>{const shita=SOKO_=soko()||!!hatsu,last0=(MSGS[MSGS.length-1]||{}).id,top=MAE,h0=document.body.scrollHeight;MAE=0;MSGS=[];q.forEach(d=>MSGS.push({id:d.id,ref:d.ref,m:d.data({serverTimestamps:'estimate'}),wait:d.metadata&&d.metadata.hasPendingWrites}));
-    $('mae').classList.toggle('hide',MSGS.length<KAZU);drawMsgs();const l=MSGS[MSGS.length-1]||{};if(top)scrollTo(0,scrollY+document.body.scrollHeight-h0);else if(TOBU){}else if(hatsu||shita||(l.id!==last0&&l.m&&l.m.from===P)){SOKO_=true;sokohe()}else if(l.id!==last0)$('atara').classList.remove('hide');hatsu=0;markRead();yoNaosu(id)},no)};MIRU=kiku;kiku()}
+    $('mae').classList.toggle('hide',MSGS.length<KAZU);drawMsgs();const l=MSGS[MSGS.length-1]||{};if(top)scrollTo(0,scrollY+document.body.scrollHeight-h0);else if(TOBU){}else if(hatsu||shita||(l.id!==last0&&l.m&&l.m.from===P)){SOKO_=true;sokohe()}else if(l.id!==last0)$('atara').classList.remove('hide');hatsu=0;HSOK=q.metadata&&!q.metadata.fromCache?1:0;markRead();yoNaosu(id)},no)};MIRU=kiku;kiku()}
 let KAZU=40,MAE=0,MIRU=null,SAKI=0;const soko=()=>innerHeight+scrollY>=document.body.scrollHeight-140,sokohe=()=>{scrollTo(0,document.body.scrollHeight);$('atara').classList.add('hide')};
 $('mae').onclick=()=>{MAE=1;KAZU+=80;if(MIRU)MIRU()};$('atara').onclick=sokohe;// 上へ戻って読んでいる間は、返事のボタンをたたんで広く見せる
 let yT=0;addEventListener('scroll',()=>{const s=soko();if(s)$('atara').classList.add('hide');clearTimeout(yT);yT=setTimeout(()=>{if(room)$('bar').classList.toggle('yomi',!soko()&&scrollY<document.body.scrollHeight-innerHeight-320)},120)},{passive:true});
@@ -123,7 +123,7 @@ function drawMsgs(){const T=$('msgs');T.textContent='';if(!MSGS.length)T.append(
 const koe='speechSynthesis'in window;function yomu(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/^【スタンプ[^】]*】/,'').replace(/https?:\S+/g,'').replace(/^【急ぎ】/,'急ぎ。'));u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 let SOKO_=false;
 let HIRAKU=new Set();function matome(){let g=[];const X=MSGS.map(x=>x),fin=()=>{if(g.length>2&&!HIRAKU.has(g[0].id)){const f=document.getElementById('m_'+g[0].id),b=el('button','matome',(KANA?'りょうかい ':'了解 ')+g.length+(KANA?'にん：':'人：')+(g.length<4&&ROOMS[room].members.length<=CHIISAI?g.map(x=>myoji(x.m.from)+'さん').join('・'):KANA?'なまえを みる':'名前を見る'));const id=g[0].id;b.onclick=()=>{HIRAKU.add(id);drawMsgs()};f.before(b);g.forEach(x=>{const e=document.getElementById('m_'+x.id);if(e)e.remove()})}g=[]};let hi='';X.forEach(x=>{const h=new Date(tms(x.m.at)).toDateString();if(!x.m.del&&x.m.from!==P&&TEIKEI.test(x.m.text)&&(!g.length||h===hi&&x.m.re===g[0].m.re))g.push(x);else fin();hi=h});fin()}
-function markRead(){if(!room||document.visibilityState!=='visible')return;
+function markRead(){if(!room||document.visibilityState!=='visible')return;if(HSOK&&self.hsYomu)hsYomu(room);
   const id=room,a=MSGS.filter(x=>x.m.from!==P&&!x.wait&&tms(x.m.at));if(!a.length)return;const l=a[a.length-1];if(yonda(id,l.m,P)&&a.every(x=>yonda(id,x.m,P)))return;
   const mae=()=>a.forEach(x=>{if(!(x.m.readBy||[]).includes(P))x.ref.update({readBy:firebase.firestore.FieldValue.arrayUnion(P)}).catch(()=>{})});
   if(YNG)return mae();if(MAZE)mae();YO[id]={...(YO[id]||{}),[P]:l.m.at};drawRooms();yoRef(id).set({[P]:l.m.at},{merge:true}).catch(e=>{if(!YL[id])yoMiru(id).then(()=>{if(YNG)mae()})})}

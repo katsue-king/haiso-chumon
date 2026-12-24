@@ -15,7 +15,7 @@ if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;l
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
   // 新しい版が届いたら自分で開き直す（書きかけの文があるときは、送るか戻ったあと）
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=1;const go=()=>{if($('txt').value.trim()||!$('org').classList.contains('hide'))setTimeout(go,3000);else location.reload()};go()})}
-if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});
+let HSOK=0; // 2026-12-24 つながって、今の文が本当に出た時だけ「見た」にする（前に残した画面を見ただけでは、知らせを消さない）
 // 手帳にもどる先（勝江さんは部長のホーム、ほかの人は手帳のアプリ）
 if(LS.get('b'))document.querySelector('a.back').href=LS.get('b');
 let db=null,me=null,room=null,unsub=null;
@@ -59,11 +59,11 @@ function drawRooms(){const T=$('rooms');T.textContent='';
 function bell(){const x='Notification'in window&&Notification.permission==='granted';$('bell').classList.toggle('hide',x)}
 function no(){$('state').textContent='開けませんでした。配送手帳の「トーク」のボタンから開き直してください'}
 let pend=null; // 知らせから開いたとき、部屋の一覧が届くまで待つ
-function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;room=id;MSGS=[];$('msgs').textContent='';closeSheet();$('home').classList.add('hide');$('talk').classList.remove('hide');$('org').classList.add('hide');head();
+function openRoom(id){if(!ROOMS[id]){pend=id;return}pend=null;room=id;MSGS=[];HSOK=0;$('msgs').textContent='';closeSheet();$('home').classList.add('hide');$('talk').classList.remove('hide');$('org').classList.add('hide');head();
   if(unsub)unsub();
   // あとから入った人は、入ったあとの分だけ読める（2026-12-22 勝江さん）
   const j=(ROOMS[id]&&ROOMS[id].joined||{})[P];let qy=db.collection('rooms/'+id+'/messages');if(j)qy=qy.where('at','>=',j);
-  unsub=qy.orderBy('at').limitToLast(80).onSnapshot({includeMetadataChanges:true},q=>{const n0=MSGS.length;MSGS=[];q.forEach(d=>MSGS.push({id:d.id,ref:d.ref,m:d.data({serverTimestamps:'estimate'}),wait:d.metadata&&d.metadata.hasPendingWrites}));
+  unsub=qy.orderBy('at').limitToLast(80).onSnapshot({includeMetadataChanges:true},q=>{const n0=MSGS.length;MSGS=[];q.forEach(d=>MSGS.push({id:d.id,ref:d.ref,m:d.data({serverTimestamps:'estimate'}),wait:d.metadata&&d.metadata.hasPendingWrites}));HSOK=q.metadata&&!q.metadata.fromCache?1:0;
     drawMsgs();if(MSGS.length!==n0)scrollTo(0,document.body.scrollHeight);markRead()},no)}
 // 読んだ人・まだの人（送った本人は数えない）
 function readers(m){const r=ROOMS[room]||{},nm=r.names||{},rb=m.readBy||[];const jn=r.joined||{},ms=t=>t&&t.toDate?+t.toDate():0,at=ms(m.at);const a=(r.members||[]).filter(p=>p!==m.from&&!(at&&ms(jn[p])>at)).map(p=>({p,name:p===P?'自分':(NAME[p]||nm[p]||'名前なし'),read:rb.includes(p)}));
@@ -78,7 +78,7 @@ function drawMsgs(){$('msgs').textContent='';
     $('msgs').appendChild(el)});
   if(sheetId)fillSheet()}
 // 画面を本当に見ているときだけ「読んだ」にする（ポケットの中・ほかのアプリを見ている間は付けない）
-function markRead(){if(!room||document.visibilityState!=='visible')return;
+function markRead(){if(!room||document.visibilityState!=='visible')return;if(HSOK&&self.hsYomu)hsYomu(room);
   MSGS.forEach(x=>{if(x.m.from!==P&&!(x.m.readBy||[]).includes(P))x.ref.update({readBy:firebase.firestore.FieldValue.arrayUnion(P)}).catch(()=>{})});}
 document.addEventListener('visibilitychange',markRead);
 // 押すと「まだの人」「読んだ人」を名前で出す
