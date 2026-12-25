@@ -38,7 +38,8 @@ async function start(){
   db.doc('people/'+P).onSnapshot(s=>{me=s.data()||{};const h={name:me.name};LS.set('home',JSON.stringify(h));drawHome(h);$('state').textContent=''},no);
   db.collection('rooms').where('members','array-contains',P).onSnapshot(q=>{
     ROOMS={};q.forEach(x=>{ROOMS[x.id]=x.data({serverTimestamps:'estimate'})});watchLast();drawRooms();if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)$('back').onclick();else{wait=0;head();drawMsgs()}}},no);
-  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
+  let zn={};db.doc('org/zen').onSnapshot(s=>{zn={};((s.data()||{}).people||[]).forEach(x=>{if(x.p)zn[x.p]=x.name});NAME={...zn,...NAME};drawRooms();if(room){head();drawMsgs()}},()=>{});
+  db.doc('org/tree').onSnapshot(s=>{ORG=s.data()||{depts:[],people:[]};NAME={...zn};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}},()=>{});
   bell();db.waitForPendingWrites().then(ringNow).catch(()=>{});
   const h=location.hash.match(/^#talk\/([A-Za-z0-9_-]+)/);if(h)openRoom(h[1]);
 }

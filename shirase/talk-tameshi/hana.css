@@ -65,3 +65,32 @@ html.ookii #bar{padding:8px 12px}html.ookii #haya{gap:6px}html.ookii #haya butto
 .bar1 .mo[data-k="◀ もどる"]::before{background:#fff!important}
 .m:not(.me).kaoM{margin-left:46px;max-width:calc(100% - 46px)}.m .kao{left:-50px;width:40px;height:40px}
 .m:not(.me).kaoM{padding-left:12px;padding-right:10px}
+/* 相手を選ぶ＝組織図（2026-12-24 立案者：勝江さん） */
+#org.zen #orgH{display:none}#org.zen #orgq{border-radius:999px;border:2px solid #7d8ea1;min-height:58px;padding-left:22px;margin:10px 0 0}
+#org.zen .kt{display:inline-block;white-space:nowrap}
+.zu0{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.zu0>*{position:relative;width:100%}.zd{display:grid;gap:8px}.zd.bu{grid-template-columns:repeat(3,minmax(0,1fr)) 12px minmax(0,1fr);gap:6px}.zd.bu .hanare{grid-column:5}
+.zd.ei{grid-template-columns:repeat(4,minmax(0,1fr))}.zd.ei.n5,.zd.ei.n3{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.zd button{position:relative;min-height:60px;border:2px solid #7fa3c4;border-radius:14px;background:#fff;color:#0b3f73;padding:6px 2px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.zd b{font-weight:900;font-size:min(calc(20px*var(--jb)),5.1vw)}.zd small{font-weight:700;font-size:max(16px,min(calc(16px*var(--jb)),4.2vw))}.zd span{font-weight:900;font-size:min(calc(21px*var(--jb)),5.4vw)}
+.zd span{display:block;white-space:normal;text-align:center;line-height:1.2}.zd span i{font-style:normal;display:inline-block;white-space:nowrap}
+.zd.ei button{border-color:#7fb79a;color:#0a5a30}.zd button.on{background:#0b4f8f;border-color:#0b4f8f;color:#fff}.zd.ei button.on{background:#0b6a3a;border-color:#0b6a3a;color:#fff}.zd .hanare{border-style:dashed;border-color:#8a7bb0;color:#4a3a78}.zd .hanare.on{background:#5a4891;border-color:#5a4891}
+/* 線：上の箱から横の棒へ、横の棒からそれぞれの箱へ。事務所は独立なので、つながない */
+.zd button:not(.hanare)::before{content:"";position:absolute;left:calc(50% - 1.5px);top:-13px;height:11px;border-left:3px solid #7fa3c4}
+.zd button:not(.hanare)::after{content:"";position:absolute;top:-14px;left:-7px;right:-7px;border-top:3px solid #7fa3c4}.zd button:first-child::after{left:calc(50% - 1.5px)}.zd.ei button:last-child::after,.zd.bu button:nth-child(3)::after{right:calc(50% - 1.5px)}
+.zu0>.top::after,.zu0>.cho:has(+.zd)::after,.zl0::after{content:"";position:absolute;left:calc(50% - 1.5px);top:100%;height:9px;border-left:3px solid #7fa3c4}
+.zu0>.cho::before{content:"";position:absolute;left:calc(50% - 1.5px);top:-22px;height:20px;border-left:3px solid #7fa3c4}
+#tree .zl0{margin:-10px 0 0;text-align:center;font-weight:900;font-size:calc(18px*var(--jb));color:#0a5a30;line-height:1.3}
+.kana .zd button{font-size:min(17px,4.2vw)}
+#tree .zh{margin:20px 2px 8px;font-weight:900;font-size:calc(19px*var(--jb));color:var(--ink)}#tree .zs{margin:16px 2px 0;font-weight:700;font-size:calc(17px*var(--jb));color:var(--usu);word-break:auto-phrase}
+.zl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}.zh+.zl{margin-top:0}
+.zf{display:flex;align-items:center;gap:10px;width:100%;min-height:72px;text-align:left;border:2px solid #8fb0cf;border-radius:16px;background:#fff;color:var(--ink);padding:8px 14px;box-shadow:0 2px 6px rgba(11,63,115,.12)}
+.zf .zt{flex:1;min-width:0;display:block}.zf .zu{display:block;font-weight:800;font-size:calc(18px*var(--jb));color:#0a5a30;line-height:1.3}.zf .zn{display:block;font-weight:900;font-size:calc(23px*var(--jb));line-height:1.3}
+.zf .zn small{display:inline-block;white-space:nowrap;margin-left:.6em;font-size:calc(16px*var(--jb));font-weight:700;color:var(--usu)}.zf .zn small.zy{color:#8a4b00}
+.zf .ya{font-size:32px;font-weight:900;color:#0b4fb3;margin:0}.zf .zm{flex:none;white-space:nowrap;font-weight:800;font-size:calc(17px*var(--jb));border:2px solid #7b8898;border-radius:999px;padding:2px 12px;color:#445061;background:#fff}
+.zf.mada,.zf:disabled{background:#eceff3;border-color:#ccd4dd;box-shadow:none;color:#445061}.zf.mada .zu{color:#445061}.zf.mada .zn small.zy{color:#445061}.zf.kara{min-height:56px}
+.zf.top{border-color:#b98a1c;max-width:420px}.zf.top.mada{background:#faf5e6}.zf.top .zu{color:#7a5600}.zf.cho:not(.mada){background:#e9f3fc}
+.zu0 .zf{min-height:58px;padding:4px 14px}.zu0 .zt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.7em}.zu0 .zf .zn{font-size:calc(21px*var(--jb))}.zu0 .zf.cho{max-width:420px}.zf .zk{white-space:nowrap;font-size:calc(17px*var(--jb));font-weight:800;color:#8a4b00}.zf .zn small.zs1{margin-left:.15em;color:#0b4fb3;font-weight:900}
+@media(min-width:700px){.zl:not(.cho1){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){body:has(#org.zen:not(.hide)) main{max-width:980px}}
+@media(min-width:1300px){.zl:not(.cho1){grid-template-columns:repeat(3,minmax(0,1fr))}body:has(#org.zen:not(.hide)) main{max-width:1240px}}

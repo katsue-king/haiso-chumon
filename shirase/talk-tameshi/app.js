@@ -30,8 +30,8 @@ async function start(){
   db.doc('people/'+P).onSnapshot(s=>{me=s.data()||{};const h={name:me.name};LS.set('home',JSON.stringify(h));drawHome(h);$('state').textContent=''},e=>{no();if(e&&e.code==='permission-denied')kiesaru()});
   db.collection('rooms').where('members','array-contains',P).onSnapshot(q=>{
     ROOMS={};q.forEach(x=>{ROOMS[x.id]=x.data({serverTimestamps:'estimate'})});watchLast();drawRooms();if(pend&&ROOMS[pend])openRoom(pend);if(room){if(!ROOMS[room]&&!wait)heyaDeru();else{wait=0;head();drawMsgs()}}},no);
-  const OM={},meibo=(k,s)=>{OM[k]=s.data()||{};const a=OM.tree||{},b=OM.jimu||{},ap=a.people||[],ad=a.depts||[];ORG={...a,depts:[...ad,...(b.depts||[]).filter(d=>!ad.some(x=>x.id===d.id))],people:[...ap,...(b.people||[]).filter(y=>!ap.some(x=>x.p===y.p))]};NAME={};(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}};
-  ['tree','jimu'].forEach(k=>db.doc('org/'+k).onSnapshot(s=>meibo(k,s),()=>{}));
+  const OM={},meibo=(k,s)=>{OM[k]=s.data()||{};const a=OM.tree||{},b=OM.jimu||{},ap=a.people||[],ad=a.depts||[];ORG={...a,depts:[...ad,...(b.depts||[]).filter(d=>!ad.some(x=>x.id===d.id))],people:[...ap,...(b.people||[]).filter(y=>!ap.some(x=>x.p===y.p))]};NAME={};((OM.zen||{}).people||[]).forEach(x=>{if(x.p)NAME[x.p]=x.name});(ORG.people||[]).forEach(x=>NAME[x.p]=x.name);ZEN=OM.zen&&(OM.zen.courses||[]).length?OM.zen:null;drawRooms();if(!$('org').classList.contains('hide'))drawOrg();if(room){head();drawMsgs()}};
+  ['tree','jimu','zen'].forEach(k=>db.doc('org/'+k).onSnapshot(s=>meibo(k,s),()=>{}));
   bell();db.waitForPendingWrites().then(ringNow).catch(()=>{});
   const h=location.hash.match(/^#talk\/([A-Za-z0-9_-]+)/);if(h)openRoom(h[1]);
 }
@@ -227,9 +227,45 @@ function dept(d){const box=el('div','dp'),h=el('div','dh'),ps=under(d.id),can=ps
   const a=el('button','al'+(all?' on':''),all?(KANA?'✓ ぜんいん':'✓ 全員'):KANA?'ぜんいん':'全員を選ぶ');a.disabled=!can.length;a.onclick=()=>{can.forEach(p=>all?PICK.delete(p):PICK.add(p));DEPT=!all&&PICK.size===can.length?d.id:null;mk=0;drawOrg()};
   h.append(n);if(KUMI)h.append(a);box.append(h);if(o){ORG.people.filter(x=>dl(x).includes(d.id)).forEach(x=>box.append(person(x)));ORG.depts.filter(x=>x.up===d.id).forEach(x=>box.append(dept(x)))}return box}
 const KUMIB=el('button','btn sub');
-const kana=t=>t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)),yomi=x=>kana(x.yomi||''),yomiP=p=>{const x=ORG.people.find(v=>v.p===p);return x?yomi(x):''};
-function drawOrg(){const q=$('orgq').value.replace(/\s/g,''),T=$('tree');T.textContent='';
-  if(q){const box=el('div','dp');const hit=ORG.people.filter(x=>!(KUMI&&x.d==='jimu')&&x.name.replace(/\s/g,'').includes(q)||!(KUMI&&x.d==='jimu')&&yomi(x).includes(kana(q)));hit.forEach(x=>box.append(person(x)));if(!hit.length)box.append(el('div','nm none','見つかりません'));T.append(box)}
+const kana=t=>t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)),yomi=x=>kana(x.yomi||''),yomiP=p=>{const x=ORG.people.find(v=>v.p===p&&v.yomi)||(ZEN?ZEN.people:[]).find(v=>v.p===p);return x?yomi(x):''};
+// 相手を選ぶ＝組織図（2026-12-24 立案者：勝江さん）。社長 → 部長・工場長 → エリア長 → コース名 → きょうの担当。org/zen が無い間と、グループを作る時は、前の形のまま
+let ZEN=null,ZB=LS.get('zb')||'hai',ZE=LS.get('ze')||'';
+const zFU=t=>FU2(t).replace(/[對対]/g,'対').replace(/[﨑崎]/g,'崎').replace(/[髙高]/g,'高').replace(/[壄埜]/g,'埜').replace(/[廣広]/g,'広').replace(/[澤沢]/g,'沢');
+const zKyou=()=>{const d=new Date();return(ZEN.kyou||{})[''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')]||{}};
+const zBr=t=>{const f=document.createDocumentFragment();String(t).split(/(?=[（(])|(?<=[ァ-ヶー])(?=[一-龠])|(?<=[一-龠])(?=[ァ-ヶ])/).forEach(x=>f.append(el('span','kt',x)));return f}; // 折ってよい所だけで折る
+const zNa=x=>KANA&&x.yomi?kana(x.yomi).split(' ')[0]:x.name;
+/** 1人分の札。ue＝上の行（コース名か役）。まだ入れていない人は「まだ」と出して押せない */
+function zFuda(x,ue,cls){const jb=x&&x.p&&x.p===P,b=el('button','zf'+(cls?' '+cls:'')+(x&&x.p?'':' mada')),t=el('span','zt');if(ue){const u=el('span','zu');u.append(zBr(ue));t.append(u)}
+  if(x){const n=el('span','zn');n.append(...x.name.split(' ').flatMap((v,i)=>i?[' ',el('span','kt',v)]:[el('span','kt',v)]));if(KANA&&x.yomi)n.textContent=kana(x.yomi);else if(cls==='cho'&&x.p&&!jb)n.append(el('small','zs1',KANA?'と はなす':'さんと話す'));if(x.role&&!String(ue||'').includes(x.role))n.append(el('small','zy',x.role));t.append(n)}
+  b.append(t);if(x)b.append(jb?el('span','zm',KANA?'じぶん':'自分'):x.p?el('span','ya','›'):el('span','zm','まだ'));
+  if(!x||!x.p||jb)b.disabled=true;else b.onclick=()=>{PICK=new Set([x.p]);hajimeru()};if(x&&!x.p)b.setAttribute('aria-label',(ue?ue+' ':'')+x.name+'　まだkalineを入れていません');return b}
+// エリア長は、エリア長の所に1回だけ（2026-12-24 19:08 勝江さん「これはエリア長のとこにあるやつだけでいい」）。コースを走る日も、代わりに入る日も、コースの並びには重ねない。走るコースはエリア長の札に出す
+const ZY={'社長':'しゃちょう','部長':'ぶちょう','工場長':'こうじょうちょう','エリア長':'えりあちょう','班長':'はんちょう'},zCho=x=>x.role==='エリア長',zHashiru=(x,K)=>(ZEN.courses||[]).filter(c=>(K[c.id]||[]).includes(x.i)),zKyouC=(x,K)=>{const a=zHashiru(x,K).map(c=>KANA&&c.yomi?kana(c.yomi).split(' ')[0]:c.name);return a.length?(KANA?'きょうは ':'今日は')+a.join('・'):''};
+function zCourse(c,K,L){const a0=(K[c.id]||[]).map(i=>ZEN.people.find(x=>x.i===i)).filter(Boolean),a=a0.filter(x=>!zCho(x)),n=KANA&&c.yomi?kana(c.yomi).split(' ')[0]:c.name;if(!a0.length)L.append(zFuda(null,n,'kara'));a.forEach(x=>L.append(zFuda(x,n)))}
+function drawZen(T,q0){const K=zKyou(),D=ZEN.depts||[],C=ZEN.courses||[],H=ZEN.people||[],iru=x=>dl(x),na=id=>(D.find(d=>d.id===id)||{}).name||'',deru=c=>!c.hi||K[c.id];
+  const list=(t,cls)=>{if(t)T.append(el('p','zh',t));const L=el('div','zl'+(cls?' '+cls:''));T.append(L);return L};
+  const q=q0.normalize('NFKC').split(/\s+/).map(w=>zFU(w).replace(/([ぁ-ん一-龠])[a-z]+$/,'$1').replace(/(さん|こーす)$/,'')).filter(Boolean);
+  if(q.length){const hit=[],ari=new Set(),au=a=>{const s=a.filter(Boolean).map(zFU);return q.every(w=>s.some(v=>v.includes(w)))};
+    C.filter(deru).forEach(c=>{const d=D.find(z=>z.id===c.up)||{},a0=(K[c.id]||[]).map(i=>H.find(x=>x.i===i)).filter(Boolean),a=a0.filter(x=>!zCho(x)),o=[c.name,...String(c.yomi||'').split(' '),d.name,d.yomi];
+      if(!a0.length&&au(o))hit.push([3,()=>zFuda(null,na(c.up)+'　'+c.name,'kara')]);a.forEach(x=>{if(au([...o,x.name.replace(' ',''),x.yomi,...String(x.k||'').split(' '),x.role,ZY[x.role]])){ari.add(x.i);hit.push([x.p?0:1,()=>zFuda(x,na(c.up)+'　'+c.name)])}})});
+    H.filter(x=>!ari.has(x.i)).forEach(x=>{const ds=iru(x).map(i=>D.find(z=>z.id===i)).filter(Boolean),up=ds.map(d=>D.find(z=>z.id===d.up)).filter(Boolean);if(au([x.name.replace(' ',''),x.yomi,...String(x.k||'').split(' '),x.role,ZY[x.role],...[...ds,...up].flatMap(d=>[d.name,d.yomi]),...(zCho(x)?zHashiru(x,K).flatMap(c=>[c.name,...String(c.yomi||'').split(' ')]):[])]))hit.push([x.p?0:2,()=>zFuda(x,zCho(x)?ds[0].name+'のエリア長　'+zKyouC(x,K):[...new Set([...up,...ds].map(d=>d.name))].slice(-2).join('　')||x.role)])});
+    const L=list('');hit.sort((a,b)=>a[0]-b[0]).forEach(h=>L.append(h[1]()));if(!hit.length)L.append(el('div','nm none',KANA?'みつかりません':'見つかりません'));setumei(T,hit.length);return}
+  // 図（2026-12-24 19:03 勝江さんの並び）：社長 → 配送部・営業部・製造部（部長・工場長が横に並ぶ）、離して事務所 → エリア長4人 → そのエリアのコースと、きょうの担当
+  const zu=el('div','zu0');T.append(zu);H.filter(x=>iru(x).includes('top')).forEach(x=>zu.append(zFuda(x,x.role,'top')));
+  const chou=/^(部長|工場長)$/,kasira=(id,re)=>H.find(x=>iru(x).includes(id)&&re.test(x.role)),bu=D.filter(d=>!d.up);if(!bu.some(d=>d.id===ZB))ZB='hai';
+  const dan=(a,ima,osu,cls,re)=>{const r=el('div','zd '+cls);a.forEach(d=>{const h=kasira(d.id,re),b=el('button',(d.id===ima?'on':'')+(d.id==='jimu'?' hanare':''));b.append(el('b','',KANA&&d.yomi?kana(d.yomi):d.name));if(h){if(cls==='bu')b.append(el('small','',KANA?({'部長':'ぶちょう','工場長':'こうじょうちょう'}[h.role]||h.role):h.role));const s=el('span','');if(KANA&&h.yomi)s.textContent=kana(h.yomi);else h.name.split(' ').forEach((v,i)=>s.append(i?' ':'',el('i','',v)));b.append(s)}b.setAttribute('aria-pressed',d.id===ima);b.setAttribute('aria-label',d.name+(h?' '+h.role+' '+h.name:''));b.onclick=()=>osu(d.id);r.append(b)});zu.append(r);return r};
+  const osu=k=>id=>{if(k==='zb')ZB=id;else ZE=id;LS.set(k,id);drawOrg();const e=$('tree').querySelector('.zh');if(e&&e.getBoundingClientRect().top>innerHeight-160){const r=$('tree').querySelector(k==='ze'?'.zd.ei':'.zd.bu');scrollTo({top:scrollY+r.getBoundingClientRect().top-90,behavior:'smooth'})}}; // コースが下に隠れている時だけ、上へ寄せる
+  dan(bu,ZB,osu('zb'),'bu',chou);const h=kasira(ZB,chou);if(h)zu.append(zFuda(h,h.role,'cho'));
+  const ko=D.filter(d=>d.up===ZB&&(d.id!=='donichi'||C.some(c=>c.up===d.id&&deru(c))));let ima=ZB;
+  if(ko.length){ima=ko.some(d=>d.id===ZE)?ZE:ko[0].id;if(ZB==='hai')zu.append(el('p','zl0',KANA?'えりあちょう':'エリア長'));dan(ko,ima,osu('ze'),'ei n'+ko.length,/^エリア長$/)}
+  const cho=ima!==ZB&&kasira(ima,/^エリア長$/);if(cho){const b=zFuda(cho,cho.role,'cho'),k=zKyouC(cho,K);if(k)b.querySelector('.zt').append(el('small','zk',k));zu.append(b)}
+  const zen=new Set(Object.values(K).flat()),so=ima===ZB?[ima]:[ima,...D.filter(d=>d.up===ima).map(d=>d.id)];
+  so.forEach(id=>{const cs=C.filter(c=>c.up===id&&deru(c));const f=cs.filter(c=>!(K[c.id]||[]).length||(K[c.id]||[]).some(i=>{const x=H.find(y=>y.i===i);return x&&!zCho(x)}));if(f.length){const L=list(na(id)+(KANA?'の こーすと きょうの たんとう':'のコースと、今日の担当'));f.forEach(c=>zCourse(c,K,L))}});
+  const hoka=H.filter(x=>so.some(i=>iru(x).includes(i))&&x!==h&&x!==cho&&!(C.some(c=>so.includes(c.up))&&zen.has(x.i)));if(hoka.length){const L=list(C.some(c=>so.includes(c.up))?(KANA?'ほかの ひと':'ほかの人'):na(ima)+(KANA?'の ひと':'の人'));hoka.sort((a,b)=>!!b.p-!!a.p).forEach(x=>L.append(zFuda(x,'')))}
+  setumei(T,1)}
+function setumei(T,n){if(n&&T.querySelector('.zf.mada:not(.kara)'))T.append(el('p','zs',KANA?'「まだ」の ひとは かりんを いれて いません':'「まだ」の人は、kalineをまだ入れていないので、送れません'))}
+function drawOrg(){const q=$('orgq').value.replace(/\s/g,''),T=$('tree'),Z=ZEN&&!KUMI;T.textContent='';$('org').classList.toggle('zen',!!Z);
+  if(Z)drawZen(T,$('orgq').value);else if(q){const box=el('div','dp');const hit=ORG.people.filter(x=>!(KUMI&&x.d==='jimu')&&x.name.replace(/\s/g,'').includes(q)||!(KUMI&&x.d==='jimu')&&yomi(x).includes(kana(q)));hit.forEach(x=>box.append(person(x)));if(!hit.length)box.append(el('div','nm none','見つかりません'));T.append(box)}
   else if(!ORG.people.length)T.append(el('div','nm none','名簿はまだ入っていません'));else ORG.depts.filter(d=>!d.up&&!(KUMI&&d.id==='jimu')).forEach(d=>T.append(dept(d)));
   T.append(KUMIB);
   const n=PICK.size;$('orgH').textContent=ADD?(KANA?'たす ひとを おします':'足す人の名前を押します。前の話は、その人には見えません'):KUMI?(KANA?'いれる ひとを ぜんぶ おします':'入れる人の名前を全部押します'):KANA?'なまえを おすと はなせます':'名前を押すと、すぐ話せます';KUMIB.classList.toggle('hide',!!KUMI||!!self.JIMU);KUMIB.textContent=KANA?'なんにんかで はなす':'何人かでグループを作る';$('orgbar').classList.toggle('hide',!KUMI&&!$('picked').dataset.e);$('orggo').classList.toggle('hide',!KUMI);
