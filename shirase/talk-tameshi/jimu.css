@@ -1,4 +1,4 @@
-/* 事務所手帳から開いた時だけ読む（2026-12-24 立案者：勝江さん）。事務所で使わない物をしまう。ほかの人の画面は変わらない */
+/* 事務所手帳から開いた時だけ読む（2026-12-24 立案者：部長）。事務所で使わない物をしまう。ほかの人の画面は変わらない */
 #tame,#bell,#isoB,#mou,#yomu,.jimu #orgH{display:none!important}
 #haya [data-m="okure"],#haya [data-t="着きました"]{display:none}
 #haya{grid-template-columns:repeat(4,1fr)!important}

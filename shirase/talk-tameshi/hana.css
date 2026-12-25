@@ -1,4 +1,4 @@
-/* かりんの見た目（2026-12-24 勝江さん「殺風景。販売レベルじゃない」）。形は index.html、着せる服はここだけ */
+/* かりんの見た目（2026-12-24 部長「殺風景。販売レベルじゃない」）。形は index.html、着せる服はここだけ */
 :root{--kon:#0b3f73;--sora:#1677c9;--kari:#ffd23f;--kari2:#ffe79a;--ao:#0d62b5;--mi:#0f7a44;--sen:#d5dfe9;--ji0:#e6eff6;--kage:0 1px 2px rgba(11,46,84,.10),0 4px 14px rgba(11,46,84,.09)}
 body{background:var(--ji0)}
 button,a.btn,.mo{transition:transform .12s,box-shadow .12s,background .2s;-webkit-tap-highlight-color:transparent}button:active,.btn:active{transform:scale(.95)}
@@ -65,7 +65,7 @@ html.ookii #bar{padding:8px 12px}html.ookii #haya{gap:6px}html.ookii #haya butto
 .bar1 .mo[data-k="◀ もどる"]::before{background:#fff!important}
 .m:not(.me).kaoM{margin-left:46px;max-width:calc(100% - 46px)}.m .kao{left:-50px;width:40px;height:40px}
 .m:not(.me).kaoM{padding-left:12px;padding-right:10px}
-/* 相手を選ぶ＝組織図（2026-12-24 立案者：勝江さん） */
+/* 相手を選ぶ＝組織図（2026-12-24 立案者：部長） */
 #org.zen #orgH{display:none}#org.zen #orgq{border-radius:999px;border:2px solid #7d8ea1;min-height:58px;padding-left:22px;margin:10px 0 0}
 #org.zen .kt{display:inline-block;white-space:nowrap}
 .zu0{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -94,3 +94,34 @@ html.ookii #bar{padding:8px 12px}html.ookii #haya{gap:6px}html.ookii #haya butto
 @media(min-width:700px){.zl:not(.cho1){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){body:has(#org.zen:not(.hide)) main{max-width:980px}}
 @media(min-width:1300px){.zl:not(.cho1){grid-template-columns:repeat(3,minmax(0,1fr))}body:has(#org.zen:not(.hide)) main{max-width:1240px}}
+
+/* まとめて送る（2026-12-25） */
+.zd.bu.kan{grid-template-columns:repeat(4,minmax(0,1fr)) 6px minmax(0,1fr);gap:5px}.zd.bu.kan .hanare{grid-column:6}.zd.bu.kan button:nth-child(3)::after{right:-7px}.zd.bu.kan button:nth-child(4)::after{right:calc(50% - 1.5px)}
+.zd.ei.n6{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#org.zen .zd b .kt{display:block;font-size:inherit}.zd.bu.kan b{font-size:min(calc(20px*var(--jb)),4.7vw)}
+/* ひらがなの時は字が長いので、2つずつ並べる（前は隣のボタンに重なっていた）。つなぎの線は出さない */
+.kana .zd.bu,.kana .zd.bu.kan,.kana .zd.ei,.kana .zd.ei.n5,.kana .zd.ei.n6,.kana .zd.ei.n3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kana .zd.bu .hanare,.kana .zd.bu.kan .hanare{grid-column:auto}.kana .zd button::before,.kana .zd button::after{display:none}#org.zen.zen .zd.ei b{white-space:nowrap}
+.mtB{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:66px;margin-top:20px;padding:8px 14px;border:0;border-radius:18px;background:linear-gradient(120deg,#0b6a3a,#17a05c);color:#fff;font-weight:900;font-size:calc(21px*var(--jb));line-height:1.3;box-shadow:0 4px 12px rgba(15,122,68,.3)}.mtB svg{flex:none}.mtB:disabled{background:#dbe1e9;color:#445061;box-shadow:none}
+.mtB .kt,#mt .kt,#mtj .kt,#mtk .kt{display:inline-block;white-space:nowrap}
+#mt{display:flex;flex-direction:column}#mt .naka{flex:1 1 auto;min-height:0;overflow:auto;width:100%;margin:0 auto;padding-bottom:16px}
+#mtDoko{background:#fff;border-radius:20px;box-shadow:var(--kage);padding:12px 16px}#mtNa{display:block;font-size:calc(24px*var(--jb));font-weight:900;line-height:1.3}#mtN{display:block;font-size:calc(22px*var(--jb));font-weight:900;color:var(--mi)}#mtKae{min-height:54px}
+#mtSen{margin-top:12px}#mtSen h2{margin:12px 0 4px;font-size:calc(18px*var(--jb))}#mtSen>div,#mtL,#mtkL{display:flex;flex-wrap:wrap;gap:8px}
+.mtS{min-height:54px;padding:6px 14px;border:2px solid #7fa3c4;border-radius:16px;background:#fff;color:#0b3f73;font-weight:800;font-size:calc(19px*var(--jb));line-height:1.25}.mtS small{font-size:calc(17px*var(--jb));font-weight:800;margin-left:.3em}.mtS.on{background:#0b4f8f;border-color:#0b4f8f;color:#fff}.mtS:disabled{background:#eceff3;border-color:#ccd4dd;color:#445061}
+#mtH{font-weight:800;margin:14px 2px 8px;font-size:calc(18px*var(--jb))}
+.mtP{display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 14px 4px 10px;border:2px solid var(--mi);border-radius:999px;background:#e3f3e8;color:#0f4a24;font-weight:900;font-size:calc(20px*var(--jb))}.mtP i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mi);color:#fff;font-size:18px}.mtP.no{border-color:#9aa8b8;background:#fff;color:#52647a}.mtP.no i{background:#fff;box-shadow:inset 0 0 0 2px #9aa8b8;color:transparent}.mtP.no span{text-decoration:line-through}
+#mtMi{margin-top:16px}#mtMiL{background:#fff;border-radius:16px;padding:10px 14px;margin-top:8px;font-weight:700;font-size:calc(18px*var(--jb))}
+#mtBar{flex:none;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(11,46,84,.18);padding:12px}#mtBar>*{max-width:640px;margin-left:auto;margin-right:auto}#mtT{display:block;border:0;background:#edf3f8;border-radius:20px;box-shadow:inset 0 0 0 2px #7d93aa;resize:none;max-height:34vh}#mtT:focus{outline:0;background:#fff;box-shadow:inset 0 0 0 3px var(--sora)}#mtErr{font-weight:800;color:var(--aka);font-size:calc(19px*var(--jb));margin-bottom:6px}#mtErr:empty{display:none}
+#mtG{display:grid;grid-template-columns:2fr 5fr;gap:12px;margin-top:10px}#mtG .btn{margin:0;min-height:62px;white-space:nowrap}#mtGo{font-size:calc(22px*var(--jb))}#mtPh{display:flex;align-items:center;gap:12px;margin-bottom:8px}#mtPh img{width:72px;height:72px;object-fit:cover;border-radius:12px}#mtPhX{min-height:50px;padding:0 16px;border:2px solid #9aa8b8;border-radius:14px;background:#fff;font-weight:800;font-size:calc(18px*var(--jb))}
+#mtk{display:flex;flex-direction:column;background:#0b3f73;color:#fff}#mtk .naka{flex:1 1 auto;min-height:0;overflow:auto;width:100%;margin:0 auto;padding-top:26px}#mtkN{display:block;text-align:center;font-size:calc(34px*var(--jb));font-weight:900;line-height:1.3}#mtkH{text-align:center;font-weight:800;font-size:calc(19px*var(--jb));margin:8px 0 14px}#mtkL{justify-content:center}#mtkL span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 14px;font-weight:800;font-size:calc(19px*var(--jb));white-space:nowrap}#mtkT{background:linear-gradient(160deg,#ffe489,#ffd447);color:var(--ink);border-radius:22px;padding:14px 18px;margin-top:18px;white-space:pre-wrap;font-size:calc(22px*var(--ji))}#mtkT:empty{display:none}#mtkP{display:block;max-width:100%;max-height:34vh;border-radius:16px;margin:14px auto 0}
+#mtkG{flex:none;display:grid;grid-template-columns:2fr 3fr;gap:16px;padding:14px 14px 20px;width:100%;max-width:640px;margin:0 auto}#mtkG .btn{margin:0;min-height:72px}#mtkOk{font-size:calc(27px*var(--jb))}
+.mtC{display:block;width:100%;text-align:left;border:0;border-radius:20px;background:#e3f3e8;color:#0f4a24;box-shadow:inset 5px 0 0 var(--mi),var(--kage);padding:12px 16px;margin:0 0 12px;font-weight:800;line-height:1.35}.mtC b{display:block;font-size:calc(20px*var(--jb))}.mtC span{display:block;font-size:calc(19px*var(--jb))}.mtC em{display:block;font-style:normal;color:#26384a;font-weight:700;font-size:calc(18px*var(--jb));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mtjN .bun{background:linear-gradient(160deg,#ffe489,#ffd447);border-radius:20px;padding:12px 16px;white-space:pre-wrap;font-size:calc(21px*var(--ji));display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}#mtjN .kaz{font-size:calc(25px*var(--jb));font-weight:900;margin:14px 2px 0;line-height:1.35}#mtjN .ato{font-weight:800;color:var(--usu);font-size:calc(18px*var(--jb));margin:2px 2px 0}
+.mtY{height:14px;border-radius:999px;background:#c9d5e0;overflow:hidden;margin:10px 2px 4px}.mtY i{display:block;height:100%;background:linear-gradient(90deg,#0b6a3a,#17a05c);border-radius:999px}
+.mtR{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;padding:8px 14px;border:0;border-bottom:1px solid var(--sen);background:#fff;text-align:left;font-weight:800;font-size:calc(21px*var(--jb));color:var(--ink)}.mtR:last-child{border-bottom:0}.mtR span:first-child{flex:1;min-width:0}.mtR small{display:block;font-weight:700;color:#0b5c36;font-size:calc(18px*var(--jb))}.mtR small.usu{color:var(--usu)}#mtjN .hako{overflow:hidden}
+
+/* 通っていい道（2026-12-25） */
+#yomuT{display:none;margin:0;padding:14px 10px;text-align:center;font-weight:900;font-size:calc(19px*var(--jb));color:var(--ink)}#yomuT .kt{display:inline-block;white-space:nowrap}
+.yomuD #yomuT{display:block}.yomuD #bar>:not(#yomuT):not(#err):not(#ok){display:none!important}.yomuD #kaeriB,.yomuD #tome{display:none}
+.zd.bu button.owari::after{right:calc(50% - 1.5px)!important}
+.zf:disabled:not(.mada){background:#f3f5f8}
+/* 相手を選ぶ画面が、下へ押し下げられていた（パソコンの幅）。右側の案内の字が、上に残っていたため */
+@media(min-width:1000px){body:has(#org:not(.hide)) #aki{display:none!important}}
