@@ -18,4 +18,5 @@ if(!H.get('k')&&(q('t')||c))history.replaceState(null,'',location.pathname);
 // 営業さんが営業手帳から開いた時は、「手帳」で営業手帳へ戻る（2026-12-24）
 if(q('m')==='eigyo')s('tt_modoru','eigyo');if(g('tt_modoru')==='eigyo')addEventListener('DOMContentLoaded',()=>document.querySelectorAll('a.back,#bell').forEach(a=>a.href='https://katsue-king.github.io/shinki-torihiki/'));
 addEventListener('hashchange',()=>{if(/[#&][tc]=/.test(location.hash))location.reload()}); // 開いたまま、もう一度リンクを押したとき
-const e=document.getElementById('tameT');['試し','送ると、本当に届きます'].concat(C?['残は'+C.split('.').join('・')+'コース']:[]).forEach(x=>{const i=document.createElement('i');i.textContent=x;e.append(i)})})();
+// 2026-12-25 13:39 勝江さん「試し、送るとってやつもういらないよね」：上の帯は出さない。残の試しをしている時だけ出す
+if(C)document.getElementById('tame').style.display='flex';const e=document.getElementById('tameT');['試し','送ると、本当に届きます'].concat(C?['残は'+C.split('.').join('・')+'コース']:[]).forEach(x=>{const i=document.createElement('i');i.textContent=x;e.append(i)})})();
