@@ -2,12 +2,12 @@
 <script src="firebase-config.js"></script>
 <script>
 /* 事務所手帳の「かりん」に付ける、読んでいない数（2026-12-24 立案者：勝江さん）。事務所手帳の裏で動く。画面も音も出さない。
-   数だけを手帳へ渡す。だれの・どんな文かは渡さない。新しい文が来た時と、読んだ時だけ動く（何秒おきに見に行く形ではない） */
+   数と、だれからか（名前だけ）を手帳へ渡す。どんな文かは渡さない（2026-12-25 勝江さん「右下にでも出てくれないと誰も気づけない」）。新しい文が来た時と、読んだ時だけ動く（何秒おきに見に行く形ではない） */
 (()=>{const H=new URLSearchParams(location.hash.slice(1)),P=H.get('p')||'',K=H.get('k')||'';if(parent===self||!P||K.length<32)return;
 const js=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.append(s)}),tms=t=>t&&t.toDate?+t.toDate():0;
 let mou=0;const yarinaosu=()=>{if(mou)return;mou=1;setTimeout(()=>location.reload(),60000)}; // つながらない時は、1分後にもう一度
 const R={};let kita=0;
-function watasu(){const a=Object.values(R);if(!kita||a.some(r=>r.n===null))return;parent.postMessage({karinKazu:a.reduce((n,r)=>n+r.n,0),ijou:a.some(r=>r.n>=30)},'*')}
+function watasu(){const a=Object.values(R);if(!kita||a.some(r=>r.n===null))return;parent.postMessage({karinKazu:a.reduce((n,r)=>n+r.n,0),ijou:a.some(r=>r.n>=30),dare:[...new Set(a.flatMap(r=>r.d||[]))].slice(0,3)},'*')}
 async function start(){const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await js(B+'app-compat.js');await Promise.all([js(B+'auth-compat.js'),js(B+'firestore-compat.js')]);
   firebase.initializeApp(self.FIREBASE_CONFIG);const db=firebase.firestore();
   let u=(await firebase.auth().signInAnonymously()).user,r=db.doc('devices/'+u.uid),d=await r.get();
@@ -15,7 +15,7 @@ async function start(){const B='https://www.gstatic.com/firebasejs/10.12.2/fireb
   if(!d.exists)await r.set({p:P,k:K,at:firebase.firestore.FieldValue.serverTimestamp()});
   const heya=(id,j)=>{const x=R[id]={n:null,ys:null,ms:null,y:-1};
     const bun=y=>{if(x.ms)x.ms();let q=db.collection('rooms/'+id+'/messages');const kara=tms(y)>tms(j)?y:j;if(kara)q=q.where('at','>=',kara);
-      x.ms=q.orderBy('at','desc').limit(31).onSnapshot(s=>{x.n=s.docs.map(v=>v.data()).filter(m=>m.from!==P&&!m.del&&!(m.readBy||[]).includes(P)&&!(tms(m.at)&&tms(m.at)<=tms(y))).length;watasu()},yarinaosu)};
+      x.ms=q.orderBy('at','desc').limit(31).onSnapshot(s=>{const mi=s.docs.map(v=>v.data()).filter(m=>m.from!==P&&!m.del&&!(m.readBy||[]).includes(P)&&!(tms(m.at)&&tms(m.at)<=tms(y)));x.n=mi.length;x.d=mi.map(m=>String(m.fromName||'')).filter(Boolean);watasu()},yarinaosu)};
     x.ys=db.doc('rooms/'+id+'/yonda/all').onSnapshot(s=>{const y=(s.data()||{})[P],t=tms(y);if(t===x.y)return;x.y=t;bun(y)},yarinaosu)};
   db.collection('rooms').where('members','array-contains',P).onSnapshot(s=>{kita=1;const ima={};s.forEach(v=>{ima[v.id]=1;if(!R[v.id])heya(v.id,(v.data().joined||{})[P])});
     Object.keys(R).forEach(id=>{if(!ima[id]){R[id].ys();if(R[id].ms)R[id].ms();delete R[id]}});watasu()},yarinaosu)}
